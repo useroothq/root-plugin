@@ -9,7 +9,13 @@ Turn the portfolio into a briefing the user can act on in five minutes: the shap
 
 ## Tools
 
-You build the funnel from the graph with a few targeted `query` calls, then drill into the handful of accounts that matter. No single "pipeline" call — `query` is the funnel.
+You build the funnel from the graph, then drill into the handful of accounts that matter. Use `sql` when it is on for this key (one call per slice, the database does the counting); otherwise the `query` calls below.
+
+- `sql` — first `sql(describe:true)`. If it says SQL is ON, build the three slices with one query each:
+  - **Stage shape** — `SELECT stage, count(*) AS deals, sum(amount) AS value FROM deals WHERE status = 'open' GROUP BY stage ORDER BY value DESC`
+  - **Slipping** — `SELECT d.name, d.owner_name, d.stage, d.amount, d.close_date, a.last_signal_at FROM deals d JOIN accounts a ON a.id = d.account_id WHERE d.status = 'open' AND (d.close_date < current_date OR a.last_signal_at IS NULL OR a.last_signal_at < now() - INTERVAL 14 DAY) ORDER BY d.amount DESC`
+  - **Competitive risk** — `SELECT a.name, s.kind, s.title, s.stance, s.status, s.quote, s.speaker, s.occurred_at FROM signals s JOIN accounts a ON a.id = s.account_id WHERE (s.kind IN ('competitor_evaluating', 'competitor_mentioned') AND s.occurred_at > now() - INTERVAL 90 DAY) OR (s.kind = 'objection_raised' AND coalesce(s.status, 'open') = 'open') ORDER BY a.open_deal_value DESC NULLS LAST`
+  If it says OFF, or a call fails with `sql_not_enabled`, use the `query` calls instead.
 
 - `query` — the funnel and its slices:
   - **Stage shape** — `query(scope:{ kind:"state", property:"stage" }, return:"entities")` → read `rollups.by_value` for the count in each stage.
@@ -22,7 +28,7 @@ You build the funnel from the graph with a few targeted `query` calls, then dril
 
 ## Workflow
 
-1. **Funnel shape** — run the stage query, read `rollups.by_value`, and name the biggest stage-to-stage drop. **If `by_value` is empty** (no `stage` claims — the workspace has no CRM or Stripe feeding stages), there is no funnel: skip the Funnel line and the $ figure entirely, say "no deal stages yet — connect a CRM or Stripe", and lead the review with recency + ICP fit + competitive risk instead. Never fabricate a funnel from meetings/emails.
+1. **Funnel shape** — run the stage query (with `sql` the rows are the funnel; with `query` read `rollups.by_value`), and name the biggest stage-to-stage drop. **If it comes back empty** (SQL: no rows; `query`: empty `by_value`; no `stage` claims — the workspace has no CRM or Stripe feeding stages), there is no funnel: skip the Funnel line and the $ figure entirely, say "no deal stages yet — connect a CRM or Stripe", and lead the review with recency + ICP fit + competitive risk instead. Never fabricate a funnel from meetings/emails.
 2. **Slipping** — run the gone-quiet query. The late-stage entities in the result are the deals losing momentum.
 3. **Competitive risk** — run the facts query for competitors/objections.
 4. **Classify from what came back** into: Re-engage (high ICP fit + quiet), Competitive risk, Slipping (late stage + rising days-quiet).
