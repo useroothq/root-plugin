@@ -1,8 +1,8 @@
-# OpenNous - Win more deals inside your terminal
+# Root - Win more deals inside your terminal
 
 **Give Claude, Codex, and any agent one source of truth about your deals, accounts, and activities.**
 
-OpenNous unifies your team's conversations, meetings, and signals into one source of truth your
+Root unifies your team's conversations, meetings, and signals into one source of truth your
 agents read and act from. Connect Claude, Codex, and any agent so they know every account you sell
 to and can do the work around it, from the brief before a call to the follow-up after it.
 
@@ -12,12 +12,12 @@ which deals need you today, forecasts what will close, and learns from what you 
 **Claude Code**
 
 ```bash
-/plugin marketplace add NousC/revenue-plugin
-/plugin install opennous@opennous
-/opennous:login
+/plugin marketplace add useroothq/root-plugin
+/plugin install root@root
+/root:login
 ```
 
-**Claude (claude.ai and the desktop app):** in **Customize → Plugins**, find **OpenNous** and install
+**Claude (claude.ai and the desktop app):** in **Customize → Plugins**, find **Root** and install
 it, then sign in. The same skills run in chat.
 
 **Codex, Cursor and other agents:** see [Use it with any agent](#use-it-with-any-agent).
@@ -43,43 +43,43 @@ You never have to name a skill, because the plugin routes the request to the rig
 **1. Install the plugin.**
 
 ```bash
-/plugin marketplace add NousC/revenue-plugin
-/plugin install opennous@opennous
+/plugin marketplace add useroothq/root-plugin
+/plugin install root@root
 ```
 
 **2. Sign in** with your browser. If you are new, this creates your workspace.
 
 ```bash
-/opennous:login
+/root:login
 ```
 
 **3. Set up your workspace in the app.** If you are new, open **Get started** at
-[app.opennous.cloud](https://app.opennous.cloud/?getstarted=1) to connect your CRM, email and meeting
+[app.useroothq.com](https://app.useroothq.com/?getstarted=1) to connect your CRM, email and meeting
 notes and start the backfill. After that, your daily starting point is *"what should I focus on today?"*
 
-To check it worked, ask *"who am I on Nous?"*. Step-by-step help and troubleshooting are in
+To check it worked, ask *"who am I on Root?"*. Step-by-step help and troubleshooting are in
 [INSTALL.md](./INSTALL.md).
 
 ## Use it with any agent
 
 Codex, Cursor, Claude Desktop and any other MCP client connect to the same tools and read the
 same accounts as Claude Code. First sign in once from your terminal, which creates your workspace if
-you are new and saves your key to `~/.nous/config.json`:
+you are new and saves your key to `~/.root/config.json`:
 
 ```bash
-npx -y @opennous/cli login
+npx -y @useroothq/cli login
 ```
 
-Then add the Nous MCP server to your agent. It reads your key from that file, so there is nothing to
+Then add the Root MCP server to your agent. It reads your key from that file, so there is nothing to
 paste into the config.
 
 **Codex** (`~/.codex/config.toml`)
 
 ```toml
-[mcp_servers.opennous]
+[mcp_servers.root]
 command = "npx"
-args = ["-y", "@opennous/mcp"]
-env = { NOUS_SURFACE = "plugin" }
+args = ["-y", "@useroothq/mcp"]
+env = { ROOT_SURFACE = "plugin" }
 ```
 
 **Cursor** (`.cursor/mcp.json`), **Claude Desktop** and other clients that use the `mcpServers` JSON
@@ -88,27 +88,27 @@ shape
 ```json
 {
   "mcpServers": {
-    "opennous": {
+    "root": {
       "command": "npx",
-      "args": ["-y", "@opennous/mcp"],
-      "env": { "NOUS_SURFACE": "plugin" }
+      "args": ["-y", "@useroothq/mcp"],
+      "env": { "ROOT_SURFACE": "plugin" }
     }
   }
 }
 ```
 
-**Clients that connect over HTTP** can use the hosted server at `https://mcp.opennous.cloud/mcp`
-with the header `Authorization: Bearer <your Nous API key>`. You can create a key at
-[app.opennous.cloud/connect/api-keys](https://app.opennous.cloud/connect/api-keys).
+**Clients that connect over HTTP** can use the hosted server at `https://mcp.useroothq.com/mcp`
+with the header `Authorization: Bearer <your Root API key>`. You can create a key at
+[app.useroothq.com/connect/api-keys](https://app.useroothq.com/connect/api-keys).
 
-Running `npx -y @opennous/cli init` in a project does the sign-in and writes a `.mcp.json` there for
+Running `npx -y @useroothq/cli init` in a project does the sign-in and writes a `.mcp.json` there for
 you. The skills and hooks below are built for Claude Code. They are plain markdown, so in any other
-agent you can open a skill in `plugins/opennous/skills/` and give it to your agent as instructions.
+agent you can open a skill in `plugins/root/skills/` and give it to your agent as instructions.
 
 ## Skills
 
 The plugin ships 16 skills, grouped by the job you are doing. Each one runs when you
-describe the job, and you can also call it directly as `/opennous:<skill>`.
+describe the job, and you can also call it directly as `/root:<skill>`.
 
 **Your day**
 
@@ -116,7 +116,7 @@ describe the job, and you can also call it directly as `/opennous:<skill>`.
 |---|---|
 | `focus` | Your worklist for today: upcoming meetings, accounts to work, who to follow up with, open action items. |
 | `whats-changed` | What moved since a given date: new meetings and replies, fresh buying signals, stage changes, accounts that went quiet. |
-| `ask-nous` | Answers any plain question about your accounts, like "who mentioned budget this week". |
+| `ask-root` | Answers any plain question about your accounts, like "who mentioned budget this week". |
 
 **Working an account**
 
@@ -158,10 +158,10 @@ Ask `revenue-report` for "my report" to get the reporting for your own seat.
 We designed the plugin so the raw material stays with you.
 
 - **Transcripts and emails stay in your git repo.** The agent reads them on your machine and sends
-  Nous only the structured facts it pulled out, each with a pointer back to the file it came from.
+  Root only the structured facts it pulled out, each with a pointer back to the file it came from.
 - **Extraction runs on your agent.** Reading a call and pulling out what matters happens in Claude
   Code on your own tokens, with the model you already use.
-- **Nous does the part that compounds.** It matches people across tools, keeps each account's record
+- **Root does the part that compounds.** It matches people across tools, keeps each account's record
   current, scores accounts against your ICP, and learns from which recommendations worked.
 - **Finished work is saved to your workspace's Pages.** Briefs, plans and reports your agent writes
   land where your team and every other agent can read them.
@@ -170,21 +170,21 @@ We designed the plugin so the raw material stays with you.
 
 The Claude Code plugin installs two things, and neither of them edits your files.
 
-- **The OpenNous MCP server**, hosted at `https://mcp.opennous.cloud/mcp`, which gives the agent its OpenNous tools. Nothing runs locally for it.
-- **A session-start hook** that tells the agent to use OpenNous for revenue work. It reads one file in
+- **The Root MCP server**, hosted at `https://mcp.useroothq.com/mcp`, which gives the agent its Root tools. Nothing runs locally for it.
+- **A session-start hook** that tells the agent to use Root for revenue work. It reads one file in
   the plugin and makes no network calls.
 
-Sends the agent recommended are recorded through the OpenNous tools, so nothing on your machine holds
+Sends the agent recommended are recorded through the Root tools, so nothing on your machine holds
 a key.
 
 ## Repo layout
 
 ```
 .claude-plugin/marketplace.json      # makes this repo a plugin marketplace
-plugins/opennous/
+plugins/root/
   .claude-plugin/plugin.json         # the plugin manifest and MCP server config
   CLAUDE.md                          # house rules the agent follows
-  commands/login.md                  # /opennous:login
+  commands/login.md                  # /root:login
   hooks/                             # session-start routing
   references/                        # shared guidance the skills read
   skills/<name>/SKILL.md             # one folder per skill
@@ -192,10 +192,10 @@ plugins/opennous/
 
 ## Help
 
-Docs are at [docs.opennous.cloud](https://docs.opennous.cloud/mcp/introduction), and the product is
-at [opennous.cloud](https://opennous.cloud). If something breaks, open an issue on this repo.
+Docs are at [docs.useroothq.com](https://docs.useroothq.com/mcp/introduction), and the product is
+at [useroothq.com](https://useroothq.com). If something breaks, open an issue on this repo.
 
 ## License
 
 The skills, prompts, hooks and config in this repo are MIT licensed, so you can read, change and
-fork them. They call the hosted Nous service, which is proprietary and needs an account.
+fork them. They call the hosted Root service, which is proprietary and needs an account.

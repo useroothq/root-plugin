@@ -1,0 +1,16 @@
+{
+  "description": "SessionStart tells the agent to use Root for revenue work. It reads one file in the plugin and makes no network calls.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/session-routing.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

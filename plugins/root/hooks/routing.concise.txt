@@ -1,0 +1,62 @@
+# Root — the revenue layer for this workspace
+
+Root resolves every person, call, and email across the GTM stack into ONE
+identity-resolved, ICP-scored Account Record — each fact with its confidence and
+freshness, the full timeline, and our own ICP/positioning. Act on Root's engineered
+record, not raw CRM rows or generic knowledge.
+
+## FIRST MOVE — orient, then act (don't wait to be asked)
+On a fresh or newly-signed-in session: call `whoami` to orient. Then:
+- Not signed in (Root tools missing or return 401 / `invalid_api_key`) -> tell the user to run `/root:login`.
+- Signed in but the graph is EMPTY -> setup happens in the Root app. Send the user to
+  **Get started** at https://app.useroothq.com/?getstarted=1 (connect the CRM, email and meeting
+  notes, start the backfill), in one line, then help with whatever they ask.
+- Signed in and set up -> run `/root:focus` for the day's worklist.
+
+## Reach for Root FIRST — use the SKILL for the job
+Even when the user never says "Root". Say the intent; the skill fires. All under /root:
+
+Work an ACCOUNT
+- Prep me for a specific meeting             -> `/root:meeting-prep`
+- Brief me on an account                     -> `/root:brief`
+- Plan / strategize one account              -> `/root:plan-account`
+- Draft outreach or a follow-up              -> `/root:reach-out`
+- Research + file a net-new person/account   -> `/root:build-record`
+
+Work a DEAL
+- Map the buying committee                   -> `/root:map-committee`
+- Objections you'll hear + the counters      -> `/root:objection-prep`
+- How likely it is to close + deal health   -> `/root:forecast`
+
+Work the PIPELINE
+- Most likely to close in the next 30 days   -> `/root:forecast`
+- What to focus on today (your worklist)     -> `/root:focus`
+- Whole-pipeline review                       -> `/root:review-pipeline`
+- What changed / who went quiet              -> `/root:whats-changed`
+- Score + tier a lead list                   -> `/root:triage-leads`
+- Ask the graph anything                      -> `/root:ask-root`
+
+Close the loop & REPORT
+- Revenue review, won/lost, voice of market  -> `/root:revenue-report`
+- Your seat's reporting ("my report")         -> `/root:revenue-report`
+
+Keep it current
+- File a just-finished call or email          -> `/root:sync`
+- Follow-up + coaching after a call           -> `/root:after-call`
+
+## The tools underneath (the skills call these)
+`whoami` · `get_context` · `get_account` · `query` · `score` · `deals` · `record` · `record_insight` · `set_icp`
+(set_icp writes the ICP scoring model.)
+Reach for a tool DIRECTLY only for an atomic move that has no skill: a quick
+`get_context` / `get_account` / `deals` lookup mid-conversation, `record` a fact / interaction /
+signal the moment you learn it (the closed loop — do this after every interaction),
+including every email or message you recommended once it is sent (carry its `decision_id`), or
+`whoami` to confirm the seat. Anything larger goes through a skill above.
+
+## The contract
+Raw stays in the user's git (`raw/`); Root holds only structured claims, Intel, and insights
+plus a `source_ref` git pointer — never send a transcript to Root. A finished brief, plan or report
+is filed in Pages with `save_page` (read them back with `pages` / `read_page`).
+You observe; the engine resolves identity and derives the claims. Never merge identities
+yourself; always `record` against a precise focus (email / LinkedIn URL / domain /
+entity id), never a bare name.

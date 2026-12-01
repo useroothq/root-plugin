@@ -1,0 +1,36 @@
+{
+  "name": "root",
+  "displayName": "Root",
+  "version": "0.22.0",
+  "description": "Give Claude one source of truth about your deals, accounts, and activities, with skills that brief you before calls, draft follow-ups, forecast deals and review your pipeline.",
+  "author": {
+    "name": "Root",
+    "url": "https://useroothq.com"
+  },
+  "homepage": "https://useroothq.com",
+  "repository": "https://github.com/useroothq/root-plugin",
+  "license": "MIT",
+  "keywords": [
+    "revenue",
+    "sales",
+    "pipeline",
+    "crm",
+    "forecast",
+    "icp",
+    "gtm",
+    "claude-code",
+    "mcp",
+    "claude"
+  ],
+  "mcpServers": {
+    "root": {
+      "type": "http",
+      "url": "https://mcp.useroothq.com/mcp"
+    }
+  },
+  "icon": "./icon.png",
+  "documentationUrl": "https://docs.useroothq.com/mcp/connect/claude",
+  "supportUrl": "https://github.com/useroothq/root-plugin/issues",
+  "privacyPolicyUrl": "https://www.useroothq.com/privacy",
+  "termsOfServiceUrl": "https://www.useroothq.com/terms"
+}

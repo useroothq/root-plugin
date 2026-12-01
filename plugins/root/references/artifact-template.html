@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revenue report — Root</title>
+<style>
+  :root{
+    --paper:#f5f1ea; --head:#211f1b; --body:#38332c; --soft:#6d675e; --faint:#948d82;
+    --line:#e4dfd4; --hair:#e9e3d8; --accent:#e85b3d; --zone:#ebe5da;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+    --serif:'Charter','Iowan Old Style','Palatino Linotype','Palatino','Georgia',serif;
+    --mono:'Geist Mono','JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:var(--serif);color:var(--body);
+    background:linear-gradient(180deg,rgba(245,241,234,0) 62%,rgba(246,236,230,.65) 100%),var(--paper);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  .page{max-width:800px;margin:0 auto;padding:52px 40px 88px}
+  a{color:inherit}
+  .lnk{text-decoration:none;border-bottom:1px solid var(--line);transition:color .12s,border-color .12s}
+  .lnk:hover{color:var(--accent);border-color:var(--accent)}
+  /* masthead */
+  .brand{display:flex;align-items:center;gap:9px;margin-bottom:50px;font-family:var(--sans)}
+  .brand span{font-weight:600;font-size:17px;letter-spacing:-.01em;color:var(--head)}
+  h1{font-family:var(--sans);font-size:40px;line-height:1.08;font-weight:700;letter-spacing:-.028em;color:var(--head);margin:0 0 10px;text-wrap:balance}
+  .genfor{font-family:var(--sans);color:var(--soft);font-size:14.5px;margin:0 0 40px}
+  .genfor b{color:var(--head);font-weight:600}
+  p{font-size:17px;line-height:1.72;margin:0 0 16px;color:var(--body)}
+  p:last-child{margin-bottom:0}
+  /* stats band — centered cells */
+  .stats{display:grid;grid-template-columns:repeat(6,1fr);margin:6px 0 46px;
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .stats div{padding:18px 10px;font-family:var(--sans);text-align:center;border-left:1px solid var(--hair)}
+  .stats div:first-child{border-left:none}
+  .stats .v{display:block;font-size:23px;font-weight:650;letter-spacing:-.02em;color:var(--head);font-variant-numeric:tabular-nums;line-height:1}
+  .stats .k{display:block;font-size:11.5px;color:var(--faint);margin-top:7px}
+  /* sections */
+  section{margin:0 0 44px}
+  h2{font-family:var(--sans);font-size:22px;font-weight:660;letter-spacing:-.02em;color:var(--head);margin:0 0 16px}
+  ul{margin:0;padding:0;list-style:none}
+  li{position:relative;padding:0 0 15px 22px;font-size:17px;line-height:1.68}
+  li:last-child{padding-bottom:0}
+  li::before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+  sup.cite{font-family:var(--sans);font-size:11px;line-height:0;vertical-align:super}
+  sup.cite a{color:var(--accent);text-decoration:none;padding:0 1px;font-weight:600;border:none}
+  sup.cite a:hover{text-decoration:underline}
+  /* visual */
+  .viz{margin:8px 0 20px}
+  .viz svg{display:block;width:100%;height:auto}
+  .cap{font-family:var(--sans);font-size:13.5px;color:var(--soft);margin:10px 0 0;line-height:1.6}
+  /* accounts — on the paper */
+  table{width:100%;border-collapse:collapse;font-family:var(--sans)}
+  thead th{text-align:left;font-weight:500;color:var(--faint);font-size:12px;padding:0 16px 12px 0;border-bottom:1px solid var(--line)}
+  th.num,td.num{text-align:right;padding-right:0;font-variant-numeric:tabular-nums}
+  tbody td{padding:15px 16px 15px 0;border-bottom:1px solid var(--hair);vertical-align:top;color:var(--body);font-size:15px}
+  tbody tr:last-child td{border-bottom:none}
+  .co{font-weight:600;color:var(--head);font-size:15.5px}
+  .co small,.ro{display:block;color:var(--faint);font-weight:400;font-size:12px;margin-top:2px}
+  .co small{font-family:var(--mono)}
+  .pe{font-weight:500;color:var(--head)}
+  .icp{font-family:var(--mono);color:var(--head);font-size:15px}
+  .when{font-family:var(--mono);color:var(--soft);font-size:13px}
+  /* sources */
+  .sources{margin-top:54px;padding-top:22px;border-top:1px solid var(--line);font-family:var(--sans)}
+  .sources h3{font-size:13px;font-weight:600;color:var(--soft);margin:0 0 12px}
+  .sources ol{margin:0;padding:0;list-style:none;counter-reset:s}
+  .sources li{counter-increment:s;padding:7px 0 7px 26px;font-size:13.5px;color:var(--soft);line-height:1.5}
+  .sources li::before{content:counter(s);left:0;top:7px;font-family:var(--mono);font-size:11px;color:var(--accent);width:auto;height:auto;background:none}
+  .sources a{color:var(--faint);font-family:var(--mono);font-size:12px;text-decoration:none;border-bottom:1px solid var(--line)}
+  .sources a:hover{color:var(--accent);border-color:var(--accent)}
+  .foot{display:flex;align-items:center;gap:7px;margin-top:40px;color:var(--faint);font-size:12.5px;font-family:var(--sans)}
+  @media (max-width:600px){h1{font-size:31px}.page{padding:36px 22px}.stats{grid-template-columns:repeat(3,1fr)}.stats div:nth-child(3n+1){border-left:none}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="brand">
+    <svg width="28" height="28" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="34" fill="none" stroke="#d8d4cc" stroke-width="3"/>
+      <circle cx="50" cy="16" r="7.5" fill="#3a3a38"/><circle cx="77" cy="30" r="6" fill="#5a564f"/>
+      <circle cx="84" cy="52" r="6" fill="#6b6760"/><circle cx="74" cy="72" r="6" fill="#8a857b"/>
+      <circle cx="50" cy="84" r="6" fill="#9c968b"/><circle cx="26" cy="72" r="6" fill="#b3ada1"/>
+      <circle cx="16" cy="50" r="6" fill="#c4beb2"/><circle cx="24" cy="29" r="5" fill="#d0cabe"/>
+      <circle cx="50" cy="50" r="13" fill="#ff5c00"/>
+    </svg>
+    <span>Root</span>
+  </div>
+
+  <h1>Revenue report</h1>
+  <p class="genfor">Generated for <b>Sofia Marin</b>, Driveline.</p>
+
+  <p>For the first time, 6 months of your revenue conversations sit in one place, and the picture is clear. Your pipeline is healthy at the top and leaking in the middle.</p>
+  <p>Across 41 calls with 18 people at 6 dealer groups, the deals that close all share one thing: the general manager is on the second call. Where only the sales manager shows up, deals stall at pricing. One deal stands out, <a class="lnk" href="https://app.useroothq.com/people/example-priya-sandhu">Priya Sandhu at Harbourline Auto Group</a>, who asked for pricing for all six rooftops and is still waiting for it.<sup class="cite"><a href="#s1">1</a></sup></p>
+  <p>Two deals closed this quarter and one was lost, to an incumbent DMS add-on, on price. What the calls carry beyond the numbers is a repeated signal: dealers are tired of re-keying leads between three tools, and they describe it as wasted floor time rather than bad data.<sup class="cite"><a href="#s2">2</a></sup></p>
+
+  <div class="stats">
+    <div><span class="v">6</span><span class="k">accounts</span></div>
+    <div><span class="v">18</span><span class="k">people</span></div>
+    <div><span class="v">41</span><span class="k">meetings</span></div>
+    <div><span class="v">1,630</span><span class="k">minutes on record</span></div>
+    <div><span class="v">74</span><span class="k">market insights</span></div>
+    <div><span class="v">100%</span><span class="k">scored to your ICP</span></div>
+  </div>
+
+  <section>
+    <h2>What stood out</h2>
+    <p>Your best deals are multi-rooftop groups, and they buy when the GM is in the room. <a class="lnk" href="https://app.useroothq.com/people/example-priya-sandhu">Priya</a> at Harbourline and <a class="lnk" href="https://app.useroothq.com/people/example-allan-moore">Allan</a> at Bayshore both joined a second call, and both are now in late stages. Single-store dealers move faster but stay small.</p>
+    <div class="viz">
+      <svg viewBox="0 0 720 92" role="img" aria-label="ICP score distribution across six accounts">
+        <rect x="512" y="24" width="188" height="34" rx="5" fill="#ebe5da"/>
+        <line x1="20" y1="41" x2="700" y2="41" stroke="#ddd7cc" stroke-width="1.5"/>
+        <g font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#948d82" text-anchor="middle">
+          <text x="20" y="80">0</text><text x="360" y="80">50</text><text x="512" y="80">70</text><text x="700" y="80">100</text>
+        </g>
+        <g fill="#e85b3d">
+          <circle cx="420" cy="41" r="6"/><circle cx="465" cy="41" r="6"/><circle cx="540" cy="41" r="6"/>
+          <circle cx="580" cy="30" r="6"/><circle cx="620" cy="41" r="6"/><circle cx="650" cy="30" r="6"/>
+        </g>
+        <text x="606" y="18" font-family="system-ui,sans-serif" font-size="12" fill="#948d82" text-anchor="middle">tier 1 and 2</text>
+      </svg>
+      <p class="cap">Four of six accounts score in tier 1 or 2, between 74 and 92. The two below are single-store dealers, which your ICP marks as smaller wins, so the model is working as written.</p>
+    </div>
+    <p>The one deal at risk is the biggest. Harbourline asked for pricing for all six rooftops on 29 September, and the proposal is due Friday.<sup class="cite"><a href="#s1">1</a></sup> Nothing in the CRM shows that promise, so it lives only in the call.</p>
+  </section>
+
+  <section>
+    <h2>The accounts</h2>
+    <table>
+      <thead><tr><th>Company</th><th>Person</th><th class="num">ICP</th><th class="num">Last touch</th></tr></thead>
+      <tbody>
+        <tr><td class="co"><a class="lnk" href="https://app.useroothq.com/accounts/example-harbourline">Harbourline Auto Group</a><small>harbourline.example</small></td><td><a class="lnk pe" href="https://app.useroothq.com/people/example-priya-sandhu">Priya Sandhu</a><span class="ro">General Manager</span></td><td class="num icp">92</td><td class="num when">29 Sep</td></tr>
+        <tr><td class="co"><a class="lnk" href="https://app.useroothq.com/accounts/example-bayshore">Bayshore Motors</a><small>bayshore.example</small></td><td><a class="lnk pe" href="https://app.useroothq.com/people/example-allan-moore">Allan Moore</a><span class="ro">General Manager</span></td><td class="num icp">88</td><td class="num when">6 Oct</td></tr>
+        <tr><td class="co"><a class="lnk" href="https://app.useroothq.com/accounts/example-westgate">Westgate Auto Centre</a><small>westgate.example</small></td><td><a class="lnk pe" href="https://app.useroothq.com/people/example-dana-wright">Dana Wright</a><span class="ro">Finance Manager</span></td><td class="num icp">81</td><td class="num when">24 Sep</td></tr>
+        <tr><td class="co"><a class="lnk" href="https://app.useroothq.com/accounts/example-summit-hill">Summit Hill Ford</a><small>summithill.example</small></td><td><a class="lnk pe" href="https://app.useroothq.com/people/example-marco-reyes">Marco Reyes</a><span class="ro">Sales Manager</span></td><td class="num icp">74</td><td class="num when">2 Oct</td></tr>
+        <tr><td class="co"><a class="lnk" href="https://app.useroothq.com/accounts/example-pinecrest">Pinecrest Motors</a><small>pinecrest.example</small></td><td><a class="lnk pe" href="https://app.useroothq.com/people/example-hannah-cole">Hannah Cole</a><span class="ro">Owner</span></td><td class="num icp">58</td><td class="num when">19 Sep</td></tr>
+        <tr><td class="co"><a class="lnk" href="https://app.useroothq.com/accounts/example-cedar-point">Cedar Point Kia</a><small>cedarpoint.example</small></td><td><a class="lnk pe" href="https://app.useroothq.com/people/example-omar-haddad">Avery</a><span class="ro">Sales Manager</span></td><td class="num icp">51</td><td class="num when">11 Sep</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:20px">A few of these accounts carry more than a score can show. <a class="lnk" href="https://app.useroothq.com/people/example-allan-moore">Allan</a> at Bayshore ran the training himself and asked for two more seats, which is expansion before the contract is even signed.<sup class="cite"><a href="#s2">2</a></sup> <a class="lnk" href="https://app.useroothq.com/people/example-dana-wright">Dana</a> at Westgate missed the training and has not replied in 12 days, so the deal is quiet rather than lost.</p>
+  </section>
+
+  <section>
+    <h2>What you were not tracking</h2>
+    <ul>
+      <li>Promises made on calls never reach the CRM. The six-rooftop pricing for Harbourline exists only in the transcript.<sup class="cite"><a href="#s1">1</a></sup></li>
+      <li>9 people you have met exist as names only, with nothing behind them. Each one is a relationship you already earned and are not using.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What the market is telling you</h2>
+    <ul>
+      <li>Dealers name the pain as floor time, not data quality. In Allan's words, "my guys spend the first hour of the day copying leads."<sup class="cite"><a href="#s2">2</a></sup> Sell the hour back, not the data.</li>
+      <li>The lost deal went to an incumbent DMS add-on on price. Where the DMS vendor bundles a lead tool, lead with the integration rather than a head-to-head.<sup class="cite"><a href="#s3">3</a></sup></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Team coverage</h2>
+    <p>This is your seat only. Your teammates' calls, emails and deals are not here yet, so any account they own stays invisible in this view. As each teammate connects, their history lands on the same accounts, and the team pipeline assembles seat by seat.</p>
+  </section>
+
+  <div class="sources" id="sources">
+    <h3>Sources</h3>
+    <ol>
+      <li id="s1">Rollout call with Priya Sandhu, Harbourline Auto Group, 29 September 2026. <a href="https://github.com/you/root-raw/blob/main/raw/harbourline.example/2026-09-29-granola.md">raw/harbourline.example/2026-09-29-granola.md</a></li>
+      <li id="s2">Training call with Allan Moore, Bayshore Motors, 6 October 2026. <a href="https://github.com/you/root-raw/blob/main/raw/bayshore.example/2026-10-06-granola.md">raw/bayshore.example/2026-10-06-granola.md</a></li>
+      <li id="s3">Loss review, Cedar Point Kia, 11 September 2026. <a href="https://github.com/you/root-raw/blob/main/raw/cedarpoint.example/2026-09-11-email.md">raw/cedarpoint.example/2026-09-11-email.md</a></li>
+    </ol>
+  </div>
+
+  <p class="foot">
+    generated by
+    <svg width="15" height="15" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:middle">
+      <circle cx="50" cy="50" r="34" fill="none" stroke="#d8d4cc" stroke-width="4"/>
+      <circle cx="50" cy="16" r="9" fill="#8a857b"/><circle cx="84" cy="52" r="8" fill="#b3ada1"/>
+      <circle cx="26" cy="72" r="8" fill="#c4beb2"/><circle cx="50" cy="50" r="15" fill="#ff5c00"/>
+    </svg>
+    <b style="color:var(--soft);font-weight:600">Root</b> · 7 October 2026
+  </p>
+
+</div>
+</body>
+</html>
