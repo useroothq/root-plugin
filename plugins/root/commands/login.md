@@ -28,8 +28,9 @@ in with OAuth in the browser. No key to paste.
      <workspace>. Setup happens in the Root app: open Get started at
      https://app.useroothq.com/?getstarted=1 to connect your CRM, email and meeting notes."*
      Then stop and wait.
-   - **Workspace has accounts:** say *"You're connected as <name> · <workspace> — here's what
-     needs you today,"* then **immediately invoke the `focus` skill.**
+   - **Workspace has accounts:** say *"You're connected as <name> · <workspace>,"* then offer the
+     first item of whoami's `next_steps` in one line, or ask what they want to work on (a pipeline
+     review, the forecast, why deals are lost).
 
 ## Fallbacks
 - If the tools still return 401 after signing in, have the user fully quit and reopen Claude Code,

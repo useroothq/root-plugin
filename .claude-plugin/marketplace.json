@@ -6,13 +6,13 @@
   },
   "metadata": {
     "description": "Give Claude, Codex, and any agent one source of truth about your deals, accounts, and activities.",
-    "version": "0.22.0"
+    "version": "0.23.0"
   },
   "plugins": [
     {
       "name": "root",
       "source": "./plugins/root",
-      "description": "Give Claude one source of truth about your deals, accounts, and activities, with skills that brief you before calls, draft follow-ups, forecast deals and review your pipeline.",
+      "description": "Give Claude your company's GTM Brain and Context Graph, with the RevOps skills: build the ICP, review the pipeline, forecast, win/loss, keep the CRM clean and coach reps from calls.",
       "displayName": "Root"
     }
   ]

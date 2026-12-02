@@ -1,8 +1,8 @@
 {
   "name": "root",
   "displayName": "Root",
-  "version": "0.22.0",
-  "description": "Give Claude one source of truth about your deals, accounts, and activities, with skills that brief you before calls, draft follow-ups, forecast deals and review your pipeline.",
+  "version": "0.23.0",
+  "description": "Give Claude your company's GTM Brain and Context Graph, with the RevOps skills: build the ICP, review the pipeline, forecast, win/loss, keep the CRM clean and coach reps from calls.",
   "author": {
     "name": "Root",
     "url": "https://useroothq.com"
