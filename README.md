@@ -118,6 +118,7 @@ and you can also call it directly as `/root:<skill>`.
 | `coach-reps-from-calls` | Coach each rep from their own recorded calls over a period, usually the past week. |
 | `create-skill` | Create new skills, change and improve existing ones, and test that they work. |
 | `forecast` | Forecast the quarter from what buyers said, not from the stage a rep set: Commit, Best case and Pipeline, each deal placed by the evidence, the deals that decide the quarter, and what moved since last week. |
+| `gtm-audit` | Run the full GTM audit: every area of the revenue system scored red, yellow or green, a ranked roadmap with effort and owner and one fix per area in full, and a one-page readout drawn as a leadership deck, an interactive view or a written summary. |
 | `keep-the-crm-clean` | Scan the open deals and accounts for stale or missing fields, then propose each fix as old value to new value with the quote from a call or email that proves it. |
 | `objections` | Help a team see and answer what buyers push back on, from what was actually said on calls and in emails. |
 | `pipeline-review` | Review the open pipeline from the evidence: what moved, what slipped, what is at risk and the five deals to work this week, each with the buyer's words or a link behind it. |
