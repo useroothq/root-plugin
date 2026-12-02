@@ -4,10 +4,12 @@
 
 Root unifies your team's conversations, meetings, and signals into one source of truth your
 agents read and act from. Connect Claude, Codex, and any agent so they know every account you sell
-to and can do the work around it, from the brief before a call to the follow-up after it.
+to and can do the work around it.
 
-In Claude Code, this repo installs as a plugin with 16 skills on top, so your agent also tells you
-which deals need you today, forecasts what will close, and learns from what you actually send. In Codex, Cursor or any other MCP client, you connect the same tools directly.
+In Claude Code, this repo installs as a plugin with the RevOps skills on top: build the ICP from real
+deals, review the pipeline from the evidence, forecast from what buyers said, find why deals are won or
+lost, keep the CRM clean and coach reps from their calls. In Codex, Cursor or any other MCP client, you
+connect the same tools directly.
 
 **Claude Code**
 
@@ -27,16 +29,13 @@ it, then sign in. The same skills run in chat.
 Once you are signed in, you talk to Claude Code the way you would talk to a sharp sales ops person.
 You never have to name a skill, because the plugin routes the request to the right one.
 
-- *"What should I focus on today?"* gives you a ranked worklist of meetings, follow-ups and accounts
-  that went quiet.
-- *"Brief me before my call with Acme."* gives you the stage, who is involved, the open objections
-  and what moves the deal.
-- *"Draft the follow-up to that call."* writes it in your own voice, grounded in what the buyer said.
-- *"Which deals are most likely to close this month?"* gives you the odds and the health of each
-  deal, with the reasons.
-- *"Why are we losing deals?"* reads what customers actually said across calls and email and splits
-  the losses into the ones you control and the ones you don't.
-- *"Score this list of 200 leads."* sorts them into tiers against your live ICP.
+- *"Review my pipeline."* reads every open deal against the evidence and says which ones are real.
+- *"What will we close this quarter?"* gives the expected number with its range, and the deals that
+  carry it.
+- *"Why are we losing deals?"* reads what buyers actually said across calls and email.
+- *"Which deals are going quiet?"* lists the deals nobody has touched, with what to do about each.
+- *"Build our ICP from the deals we won."* writes the ICP from real closed deals into the GTM Brain.
+- *"Clean up the CRM."* finds the records that are wrong or missing, and how to fix them.
 
 ## Get started in Claude Code
 
@@ -55,7 +54,7 @@ You never have to name a skill, because the plugin routes the request to the rig
 
 **3. Set up your workspace in the app.** If you are new, open **Get started** at
 [app.useroothq.com](https://app.useroothq.com/?getstarted=1) to connect your CRM, email and meeting
-notes and start the backfill. After that, your daily starting point is *"what should I focus on today?"*
+notes and start the backfill. After that, ask for the job you need, like *"review my pipeline"*.
 
 To check it worked, ask *"who am I on Root?"*. Step-by-step help and troubleshooting are in
 [INSTALL.md](./INSTALL.md).
@@ -107,64 +106,38 @@ agent you can open a skill in `plugins/root/skills/` and give it to your agent a
 
 ## Skills
 
-The plugin ships 16 skills, grouped by the job you are doing. Each one runs when you
-describe the job, and you can also call it directly as `/root:<skill>`.
-
-**Your day**
-
-| Skill | What it does |
-|---|---|
-| `focus` | Your worklist for today: upcoming meetings, accounts to work, who to follow up with, open action items. |
-| `whats-changed` | What moved since a given date: new meetings and replies, fresh buying signals, stage changes, accounts that went quiet. |
-| `ask-root` | Answers any plain question about your accounts, like "who mentioned budget this week". |
-
-**Working an account**
+The plugin ships the RevOps skills, the same ones Root serves to any agent
+([useroothq/revops-skills](https://github.com/useroothq/revops-skills)). Each one opens with what it
+needs (a CRM, calls, email, the GTM Brain) and checks that first. Each runs when you describe the job,
+and you can also call it directly as `/root:<skill>`.
 
 | Skill | What it does |
 |---|---|
-| `brief` | A brief on one account shaped by your role. An SDR, an AE, CS and a founder each get a different read. |
-| `meeting-prep` | The prep for one meeting: why it exists, everyone on the invite, what changed since the last call, the risks and the outcome to push for. |
-| `plan-account` | A full strategic plan for one account: the committee, objections, competitors, ICP fit and next moves. |
-| `reach-out` | A first touch or follow-up in your voice, built on a real hook from the record. It drafts, and you send. |
-| `build-record` | Researches a person or company that is new to you and files them as a scored account. |
+| `build-icp` | Build the Ideal Customer Profile (ICP) from real data, the won, lost and churned deals, the accounts behind them and what was said on their calls, then put it in the GTM Brain as the ICP every score is measured against, with its segments and personas, and write the evidence as four short documents in your own host. |
+| `classify-and-score-accounts` | Score accounts and people against the workspace's ICP and sort them into tiers, or classify them with a decision model of the person's own (a segment, a motion, a priority, "worth a founder call"), each with the reason. |
+| `coach-reps-from-calls` | Coach each rep from their own recorded calls over a period, usually the past week. |
+| `create-skill` | Create new skills, change and improve existing ones, and test that they work. |
+| `forecast` | Forecast the quarter from what buyers said, not from the stage a rep set: Commit, Best case and Pipeline, each deal placed by the evidence, the deals that decide the quarter, and what moved since last week. |
+| `gtm-audit` | Run the full GTM audit: every area of the revenue system scored red, yellow or green, a ranked roadmap with effort and owner and one fix per area in full, and a one-page readout drawn as a leadership deck, an interactive view or a written summary. |
+| `keep-the-crm-clean` | Scan the open deals and accounts for stale or missing fields, then propose each fix as old value to new value with the quote from a call or email that proves it. |
+| `objections` | Help a team see and answer what buyers push back on, from what was actually said on calls and in emails. |
+| `pipeline-review` | Review the open pipeline from the evidence: what moved, what slipped, what is at risk and the five deals to work this week, each with the buyer's words or a link behind it. |
+| `premeeting-brief` | Prepare a rep for a meeting from what memory holds about the account: who is attending and what each cares about, where the deal stands, what is still open from earlier conversations, the questions worth asking, and the objections they will likely raise with the answer that worked. |
+| `quiet-deals` | Find the open deals where the buyer has gone quiet (no reply or meeting in 14 days by default), each with the last real conversation, the buyer's last words and one suggested next step, in a Quiet deals table you write in your own host. |
+| `win-loss` | Find the real reason each deal was won or lost, from what was said on calls, in emails and in meeting notes, instead of the CRM dropdown a rep picked on the way out. |
 
-**Working a deal**
-
-| Skill | What it does |
-|---|---|
-| `map-committee` | Who is on the deal, where each person stands, and which roles are missing. |
-| `objection-prep` | The objections you will hear on this deal, hardest first, each with a counter from your own positioning. |
-| `forecast` | How likely each deal is to close and how healthy it is, with the reasons. |
-| `after-call` | Right after a call, drafts the follow-up in the channel the conversation lives in and reviews how the call went. |
-
-**The whole pipeline**
-
-| Skill | What it does |
-|---|---|
-| `review-pipeline` | A briefing on the full portfolio: stage spread, deal health, what is slipping and what to re-engage. |
-| `triage-leads` | Scores a list of leads against your ICP in one batch and sorts them into priority tiers. |
-| `revenue-report` | The one report: what happened, what the CRM did not know, where it leaks, why deals are lost as the path they took, who is at risk or asking for more, what the market says, and what to do next. |
-
-**Keeping it current**
-
-| Skill | What it does |
-|---|---|
-| `sync` | Files one call transcript or email you just finished. |
-
-Ask `revenue-report` for "my report" to get the reporting for your own seat.
+The skills folder is generated from Root's source, so please open issues here but expect the change to
+land in Root.
 
 ## Where your data lives
 
-We designed the plugin so the raw material stays with you.
-
-- **Transcripts and emails stay in your git repo.** The agent reads them on your machine and sends
-  Root only the structured facts it pulled out, each with a pointer back to the file it came from.
-- **Extraction runs on your agent.** Reading a call and pulling out what matters happens in Claude
-  Code on your own tokens, with the model you already use.
-- **Root does the part that compounds.** It matches people across tools, keeps each account's record
-  current, scores accounts against your ICP, and learns from which recommendations worked.
-- **Finished work is saved to your workspace's Pages.** Briefs, plans and reports your agent writes
-  land where your team and every other agent can read them.
+- **Root reads your revenue tools.** You connect the CRM, email, calendar and note-taker in the Root
+  app; Root matches people across them and keeps each account's record current.
+- **The work runs in your agent.** The skills run in Claude Code on your own tokens. Root serves the
+  context and the numbers (computed in code), and your agent writes the result where you work: a file,
+  an artifact or a canvas.
+- **No CRM connected to Root?** Some skills read your CRM through your agent's own connector instead.
+  Records and dates only, never notes, emails or transcripts.
 
 ## What runs on your machine
 
@@ -174,8 +147,7 @@ The Claude Code plugin installs two things, and neither of them edits your files
 - **A session-start hook** that tells the agent to use Root for revenue work. It reads one file in
   the plugin and makes no network calls.
 
-Sends the agent recommended are recorded through the Root tools, so nothing on your machine holds
-a key.
+Nothing on your machine holds a key: the plugin signs in through the browser.
 
 ## Repo layout
 
@@ -183,11 +155,9 @@ a key.
 .claude-plugin/marketplace.json      # makes this repo a plugin marketplace
 plugins/root/
   .claude-plugin/plugin.json         # the plugin manifest and MCP server config
-  CLAUDE.md                          # house rules the agent follows
   commands/login.md                  # /root:login
   hooks/                             # session-start routing
-  references/                        # shared guidance the skills read
-  skills/<name>/SKILL.md             # one folder per skill
+  skills/<name>/SKILL.md             # one folder per skill, generated from Root
 ```
 
 ## Help

@@ -1,82 +1,86 @@
 ---
 name: forecast
-description: Says how likely deals are to close and how healthy they are, with the reasons — "which deals are most likely to close in the next 30 days", "what will close this month", "how likely is Acme to close", "what's the deal health on Acme". Use whenever the user asks about a deal's odds, its health, or what is likely to close soon. Per deal, never a revenue roll-up.
+description: "Forecast the quarter from what buyers said, not from the stage a rep set: Commit, Best case and Pipeline, each deal placed by the evidence, the deals that decide the quarter, and what moved since last week. You write it yourself, in your own host. One forecast now, or every Monday on a schedule in your own agent. Use for \"forecast this quarter\", \"will we hit the number\", \"what's our commit\", \"prep my forecast call\", \"set up a weekly forecast\". Do NOT use for a weekly review of what moved (use Pipeline review) or for deals where the buyer went silent (use Deals going quiet)."
+metadata:
+  title: "Forecast"
+  match: "forecast, commit, best case, quarter number, will we hit, hit the number, landing the quarter, call the quarter, forecast call"
+  source: "Root (https://github.com/useroothq/root-plugin)"
 ---
-
 # Forecast
 
-Two questions, one tool: **which deals are most likely to close soon**, and **how likely is this deal to close, and how healthy is it**. Every percentage carries its reasons, and a number that rests on assumptions says so.
+A forecast is a bet on what buyers will do, so it should rest on what they said. This job places every
+deal closing this quarter by the evidence, and says which five deals decide the number.
 
-## Tools
-- `deals` — the read this skill runs on.
-  - No `account` → the open deals ranked by chance to close within `within_days` (default 30), each with its overall chance to win, its health, and the facts that moved its odds.
-  - `account` (email, domain, LinkedIn URL, entity id, or name) → one deal: health in full, chance to close overall, within the window and within 90 days, the stage-only baseline, every fact moving the odds, AND why the account carries its ICP score (which signals fired, or which inputs are missing when none did).
-- `get_account` — only when the user drills into the evidence behind a reason (the objection itself, who raised it).
-- `save_page` — file the finished document into Pages (see "Save it to Pages").
+## What this skill needs
 
-## Workflow
-1. **Read the question.** A named account → `deals` with `account`. "Most likely to close", "what will close this month / in N days" → `deals` without it. Set `within_days` from the request: "this month" is the days left in the month, "this quarter" the days left in the quarter, otherwise 30.
-2. **Answer first**, in one line: the top deals and their odds, or this deal's odds and health.
-3. **Give the why** from the returned `why` lines and health signals, in plain words. Never add a reason the tool did not return.
-4. **Say what the numbers rest on.** Pass on a NOTE when the weights are defaults or the stage rates are assumed. When a window is `unknown`, say the timing can't be judged yet and give the overall chance instead.
-5. **One move**, when the answer points at one: the change that would move the odds most (the biggest negative reason, or the worst health signal).
+**Data**
 
-## Output
+- CRM deals closing this quarter: amount, close date, stage, owner, and stage history. From Root's synced
+  CRM, or from your own CRM connector (HubSpot or Salesforce) when Root has none.
+- Calls and emails on those deals: what the buyer said about budget, timing and the signer. This is what
+  turns a stage into Commit.
+- The GTM Brain's HOW-WE-SELL.md, for the team's own Commit rule, when it has one.
 
-Ranked:
-```
-<One line: the window, how many open deals, what they are ranked by.>
+**Root tools:** `whoami`, `metrics`, `find`, `context`, `conversations`, `brain`, `sql`.
 
-1. <Account> — <x>% within <N> days · <y>% to win · health <score> <band>
-   Why: <the biggest reasons, in plain words>
-   Watch: <the health signal that is not fine, if any>
-2. <…>
+**Check before you run.** Call `whoami` first. It says whether Root has a CRM, an email account and a
+note-taker connected.
 
-<The note on what the numbers rest on, if one came back.>
-```
+- No CRM in Root: use your own CRM connector if you have one (list open deals closing this quarter with
+  amount, close date, stage and owner). Neither: stop and tell the person to connect HubSpot or Salesforce
+  in Root (Settings > Integrations) or to give you a CRM connector. There is no forecast without deals.
+- No calls or emails: say so before you start. Without them you can still give the numbers (`metrics`
+  works on CRM data alone: expected revenue, the band, what moved), but every deal stays in Best case or
+  Pipeline, since nothing the buyer said confirms Commit. Tell them to connect a note-taker and email in
+  Root (Settings > Integrations) to get a real Commit.
+- No `metrics` in whoami's tools: this is a self-hosted Root, and `metrics` is part of Root Cloud.
+  Read the counts with `sql` over the warehouse views instead, say they come from your own queries and
+  not from Root's definitions, and never estimate a number you could not query.
 
-One account:
-```
-**<Account>** — <y>% likely to close (<x>% within <N> days, <z>% within 90) · health <score>/100 <band> · <stage>, <d> days in
+## How to think about it
 
-**Why the odds are where they are**
-- <reason, in plain words> (<+/-> <pts> pts)
-- <…>
-On stage alone it would be <s>%.
+- **Commit means the buyer confirmed it.** Budget, timing and the signer, in the buyer's words. The CRM
+  stage alone never makes Commit. Best case: real intent, one gap open. Pipeline: no evidence it closes this quarter.
+- **The deals that decide the quarter.** Usually five: the biggest Commit and Best case deals. Each with
+  the quote behind its place and the gap still open.
+- **Our number next to theirs.** Read `metrics { kind: "forecast", period: "quarter" }` first: the model's
+  expected revenue with its p10 to p90 band, the deals that carry it, and `basis` (how much rests on
+  priors rather than this team's own history). Put it beside the evidence-based Commit and Best case, and
+  say the band and the basis, never only the expected number. Its `missing_amount_count` deals have no
+  amount: name them, never count them as 0.
+- **Compare with last week.** `since_last_snapshot` on that read is what moved since Monday's snapshot:
+  the change, the deals added, dropped and moved, and stage changes. When you keep your own previous
+  forecast (a file you wrote last week), compare with that too. Neither: say this is the first forecast.
+- **Common mistakes.** Rolling up rep calls without checking. Amounts that differ from the CRM. Totals by
+  category with under five deals closing.
 
-**Health**
-- Competitive risk <level>: <reason>
-- Blockers <level>: <reason>
-- Buyer urgency <level>: <reason>
-- Decision-maker buy-in <level>: <reason>
-- Engagement: <last response, trend, threading>
+## What you can set up
 
-**The move that changes the odds**
-→ <one action, tied to the biggest negative reason or signal>
-```
+- **One forecast now.** Right before a forecast call.
+- **Every Monday.** The same forecast on a schedule in the person's own agent (for example a Claude Code
+  scheduled task with the prompt "Forecast this quarter with the Forecast skill"). Each run keeps its
+  output (a dated markdown file) so the next run can compare with it.
 
-An account that is already won, closed, or has no open deal: say so in one line (the tool's `note`), then its health.
+## How to build each
 
-## Save it to Pages
+You do the work yourself and write the forecast in your own host (an artifact, a canvas or markdown).
+Nothing is saved into Root.
 
-The finished forecast is filed in the workspace's **Pages**, where the team and every
-agent can find it, versioned, with its sources. Not left only in the chat, and not written to the repo:
-raw material (transcripts, emails) stays in git; the finished document lives in Pages.
+1. `metrics { kind: "forecast", period: "quarter" }`: the expected number, the band, the basis, the
+   deals that carry it and `since_last_snapshot`.
+2. `find { kind: "deals" }` with `filters: { status: "open", closing_within_days: <days left in the quarter> }`
+   for the full list (or your own CRM connector). Amounts exactly as the CRM gives them.
+3. For each deal, `context { focus: "<deal id>", intent: "account_review" }`, then its last two
+   conversations with `conversations { account: "<account id>" }`. Open one with `ref` and `find` when
+   you need the buyer's exact words on budget, timing or the signer.
+4. `brain { action: "read" }` for the team's own Commit rule, when HOW-WE-SELL.md has one. A quota the
+   person gives you goes at the top.
+5. Place each deal in Commit, Best case or Pipeline, every placement with its quote and source.
+6. Write it: Summary (the three totals, the model's number with its band and basis, and against last
+   week), Deals that decide the quarter (five, each with the quote behind its place), Moved since last
+   week, Gaps to close. Under five deals closing: say so, list them, no totals by category.
 
-- **In a coding agent:** call `save_page` once, at the end, with `kind: "report"`, a `title` named for the window, the `period` it covers, `generated_from`, `skill: "forecast"`, the document as `markdown` with citations as [1], [2], and its `sources` in that same order (each with the `ref` the tools printed). Then give
-  the operator one line: the finding, and the page link it returns.
-- **In the app:** `present_document` with `kind: "report"` files it for you.
+## What this skill does not do
 
-## Close the loop
-
-The odds are not a decision; the move you recommend is. Record it before it is acted on (`decision.proposed` with a `decision_id`, a `rationale`, and the `evidence_ids` you reasoned from), record what the user decided, and stamp the same `decision_id` on the interaction when it fires. Full mechanic: `../../references/decision-loop.md`.
-
-Do not narrate this. It is bookkeeping, not part of the output.
-
-## Rules
-- **Per deal, never a roll-up.** No commit or best-case totals, no revenue sum. Asked "will we hit the number", answer with the deals most likely to close and their odds, and don't add them up.
-- **The numbers come from `deals`, not from judgment.** Don't nudge a percentage because a deal feels hot. If the record is missing something that would change the odds, name it as a gap to record.
-- **Unknown is not zero.** A window with no timing history can't be judged; say that.
-- **Say what the health score does NOT know.** A signal marked Unknown means nothing was ever recorded (no competitor named, no objection raised), not that the deal is clean. When `health.evidence.note` comes back, pass it on — and when the ICP block says no signal matched, say the score is the model's baseline and name the missing inputs rather than treating it as a verdict on fit.
-- **Be honest about the basis, once.** Default weights make the percentages a ranking, not a promise. Say it once per answer, not on every line.
-- Don't invent a close date or a deal value.
+- A weekly review of what moved and slipped: use Pipeline review.
+- Deals where the buyer went silent: use Deals going quiet.

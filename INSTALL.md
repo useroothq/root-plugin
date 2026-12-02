@@ -28,8 +28,8 @@ There is nothing to paste.
 
 If your workspace is new, open **Get started** at
 [app.useroothq.com](https://app.useroothq.com/?getstarted=1). Connect your CRM, your email and
-meeting notes, and start the backfill. From then on, start each day with *"what should I focus on
-today?"*
+meeting notes, and start the backfill. From then on, ask for the job you need, like *"review my
+pipeline"*.
 
 ## Check that it works
 
