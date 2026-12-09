@@ -1,251 +1,134 @@
 ---
 name: build-icp
-description: "Build the Ideal Customer Profile (ICP) from real data, the won, lost and churned deals, the accounts behind them and what was said on their calls, then put it in the GTM Brain as the ICP every score is measured against, with its segments and personas, and write the evidence as four short documents in your own host. Use when someone asks to build, refresh, update or rebuild the ICP, define the ideal customer, work out who to target or who to stop selling to, compare best and worst customers, create buyer personas, define an anti-ICP or disqualifiers, or says \"build my ICP\", \"who should we sell to\", \"refresh the ICP\", \"who are we winning with\", \"why do we lose\", \"what does our ideal customer look like\". Works from deals and calls; never starts by interviewing the person. It defines the ICP; to score accounts against it, use Classify and score accounts."
+description: "Review the Ideal Customer Profile against what actually closed. Root drafts the ICP when the GTM Brain is set up, retrains the scorer on every won and lost deal and suggests new signals every night; this review is the judgement on top. It checks the written ICP against the audit's ICP numbers and the learned signals, then proposes one clean ICP in the GTM Brain: every criterion marked Must have, Nice to have or Exclude with its evidence, and a bad-fit tier. Use for \"is our ICP right\", \"review the ICP\", \"refresh the ICP\", \"who should we sell to\", \"who should we stop selling to\", \"define a bad fit\", or once a quarter. It defines the ICP; to score or explain accounts against it, use Score accounts."
 metadata:
-  title: "Build ICP"
-  match: "icp, ideal customer, ideal customer profile, who should we sell to, best customers, who are we winning with, anti-icp, disqualifiers, buyer personas"
+  title: "ICP review"
+  match: "icp, ideal customer, ideal customer profile, who should we sell to, best customers, who are we winning with, anti-icp, disqualifiers, bad fit, is our icp right, review the icp, refresh the icp, icp drift, buyer personas"
   source: "Root (https://github.com/useroothq/root-plugin)"
 ---
-# Build ICP
+# ICP review
 
-Build an Ideal Customer Profile by mining what actually happened: which deals were won, which were lost,
-what those companies and buyers looked like, and what was said on the calls. The result is the
-workspace's ICP in the GTM Brain (brain/icp/core.md, the definition every score in Root is measured
-against), its segments and personas, plus four short evidence documents you write in your own host.
-
-**Who reads this.** The ICP feeds the scoring model, and Classify and score accounts reads the brain's ICP
-files to explain scores. So write for a scorer: clear patterns, ranked signals, concrete thresholds. Not
-narrative, not long justifications.
+Root keeps the ICP alive on its own: it drafts brain/icp/core.md from the website when the GTM Brain is
+set up, retrains the ICP scorer on every won and lost deal after each CRM sync, and every night suggests
+the signals closed deals taught it that the written ICP does not say yet. What it does not do is decide.
+This review does: it reads what Root already learned, checks the written ICP against what closed, and
+proposes one clean version the team accepts.
 
 ## What this skill needs
 
 **Data**
 
-- Closed CRM deals, won and lost (and churned accounts if the CRM tracks churn): amount, stage history,
-  created and close dates, source, loss reason, owner. From Root's synced CRM, or from your own CRM
-  connector (HubSpot or Salesforce) when Root has none.
-- The accounts and people behind those deals: industry, headcount, funding, region, titles.
-- Calls and emails on lost and won deals: why they really bought or walked away.
-- The GTM Brain: the current ICP (brain/icp/core.md), its segments and the personas.
+- Closed deals, won and lost, from Root's synced CRM. The audit's ICP checks and the scorer only run on
+  deals Root holds.
+- The GTM Brain: the current ICP (brain/icp/core.md), its segments, the personas, and the open ICP
+  suggestions.
+- Calls and emails on won and lost deals, for the why behind a criterion.
+- Company size: each account's `headcount` (a number, or a range when that is what was said), from what
+  calls and emails stated and the CRM's employee count. It is on every `find { kind: "accounts" }` row
+  with `headcount_sources`, and in the `sql` accounts view as `headcount`, `headcount_min`,
+  `headcount_max` and `headcount_source`.
 
-**Root tools:** `whoami`, `brain`, `find`, `context`, `conversations`, `search`, `sql`, `metrics`.
+**Root tools:** `whoami`, `metrics`, `brain`, `sql`, `find`, `brief`, `conversations`, `search`.
 
 **Check before you run.** Call `whoami` first. It says whether Root has a CRM, an email account and a
 note-taker connected.
 
-- No CRM in Root: use your own CRM connector if you have one (closed deals for the last 12 months with
-  their accounts). Neither: stop and tell the person to connect HubSpot or Salesforce in Root (Settings >
-  Integrations) or to give you a CRM connector. There is no ICP without closed deals.
-- No calls or emails: say so before you start. Without them the structured analysis (step 1) still
-  works on CRM data alone: firmographics, deal size, cycle length, where deals die. The lost-deal
-  deep-dive (step 2) can't run, so loss reasons rest on the CRM field and are marked thin. Tell them to
-  connect a note-taker and email in Root (Settings > Integrations) to read the real reasons.
-- No `metrics` in whoami's tools: this is a self-hosted Root, and `metrics` is part of Root Cloud.
-  Read the counts with `sql` over the warehouse views instead, say they come from your own queries and
-  not from Root's definitions, and never estimate a number you could not query.
-
-## The GTM Brain
-
-The ICP lives in the GTM Brain as brain/icp/core.md. Read `brain { action: "read" }` first (brain/BRAIN.md),
-then `brain { action: "file", path: "brain/icp/core.md" }`: it is the ICP the scorer reads, so keep what is
-still true. A segment is its own file in brain/icp/ that links the personas it buys through. Buyer
-personas are files in brain/personas/, suggested with evidence
-(`brain { action: "propose", section: "personas", title, fields, links, evidence }`).
+- No CRM in Root: the ICP numbers cannot run. With your own CRM connector, send the deals to Root first
+  through the GTM audit skill (`metrics { kind: "audit" }` with a `snapshot`), then come back. Neither:
+  stop and tell the person to connect HubSpot in Root (Settings > Integrations).
+- Fewer than about 10 won and 10 lost deals: say the ICP is early. Review the wording and the bad-fit
+  tier, mark every criterion as a hypothesis, and change no score.
+- No calls or emails: say so before you start. Without them the numbers still work, but each
+  criterion's why rests on the CRM only. Tell them to connect a note-taker and email in Root (Settings >
+  Integrations) for the buyers' own words.
 
 ## How to think about it
 
-Don't interview the person. Their deals and calls have the answers. Pull the won and lost deals, look at
-the companies and people behind them, read what was said, and let the data tell the story. When the data
-genuinely can't answer something, write it under **Data gaps** in the Win-loss document and raise it as
-a follow-up after the run. Don't pad the other documents with gap notes.
-
-**A reality check on structured fields.** Loss reason, competitor and similar fields are usually sparse
-or unevenly filled. Read alone, they produce confident nonsense. Treat a low fill rate as a warning, not
-as truth. That's why step 2, reading the actual calls of lost deals, is required when calls exist.
-
-- **What good looks like.** Patterns with counts and quotes, ranked signals and concrete thresholds a
-  scorer can use. A single deal is an anecdote, not a pattern.
-- **Common mistakes.** Interviewing the person instead of reading the deals. Trusting sparse CRM fields.
-  Building from open deals. A long narrative nobody scores against.
+- **Start from what Root learned, not from scratch.** Never mine every deal by hand: the scorer has
+  already learned from them, and the audit returns its verdict on every criterion. Your job is to read its results, test the written ICP against them and
+  write the decision down.
+- **One line per criterion.** Each criterion in the ICP is Must have, Nice to have or Exclude, with its
+  evidence as `metrics` returns it ("B2B SaaS: Must have, won 41 of 52 decided deals, 79% win rate, 82%
+  of won revenue"). A criterion with no evidence either way is a hypothesis and says so.
+- **A bad-fit tier, always.** The Exclude criteria are the bad-fit tier: the companies the team should
+  stop working, each with the evidence (more losses, lower win rate, churn). The audit's ICP-01 fails
+  without it.
+- **Drift is the finding.** Won revenue moving outside the written ICP (ICP-02), last quarter's wins
+  moving outside it against the 18 months before (ICP-07), a win rate that is no better inside than
+  outside (ICP-03), customers inside the ICP churning as much as the rest (ICP-04), open pipeline in
+  bad-fit companies (ICP-06): each says the written ICP and the market disagree. Say which one moved,
+  and change the ICP or the targeting, not both.
+- **Segment by retention, not only by win rate.** Where renewals, churn or subscriptions exist, ICP-04
+  says whether the ICP keeps and grows its customers. A segment that wins but churns is not a Must have.
+- **Keep what still holds.** A criterion the data still supports stays as written. Say what changed and
+  why; a review that rewrites everything is a new hypothesis, not a review.
+- **Common mistakes.** Doing arithmetic yourself, or counting deals with `sql` when `metrics` has the number. Building from open deals. A criterion backed by one
+  deal. A long narrative nobody scores against.
 
 ## What you can set up
 
-- **Build or refresh the ICP now.** Right for "build my ICP": the ICP, its segments and personas in the
-  GTM Brain, and four evidence documents in your own host.
-- **Refresh it every quarter.** The same run on a schedule in the person's own agent (for example a
-  Claude Code scheduled task with the prompt "Refresh our ICP with the Build ICP skill"). Each run
-  proposes a new version of the ICP; the brain keeps the earlier ones.
+- **One review now.** Right for "is our ICP right" or "refresh the ICP".
+- **Every quarter.** The same review on a schedule in the person's own agent (for example a Claude Code
+  scheduled task with the prompt "Review our ICP with the ICP review skill"). Each accepted run is a new
+  version in the GTM Brain, so the next one compares with it.
 
 ## How to build each
 
-You do the work yourself. The ICP, its segments and the personas go into the GTM Brain as suggested
-changes the person accepts. The evidence documents and the summary of the run are yours to write in your
-own host (an artifact, a canvas or markdown). Nothing else is saved into Root.
+You do the work yourself. The new ICP goes into the GTM Brain as a suggested change the person accepts;
+the readout is yours to write in your own host (an artifact, a canvas or markdown).
 
-### Build or refresh the ICP now
-
-#### Before you start
-
-1. Read the current ICP: `brain { action: "file", path: "brain/icp/core.md" }`, and the segments with
-   `brain { action: "list", folder: "icp" }`. If there is one, this run refreshes it: keep what the data
-   still supports, change what it doesn't, and say what changed at the end.
-2. See what fields the workspace has on companies, people and deals, including its own (industry,
-   headcount, funding, source, competitor, loss reason, plan, region, anything custom): `sql` over
-   `root_sql.accounts`, `root_sql.people` and `root_sql.deals` (the `properties` column holds the CRM record as sent), or
-   your own CRM connector's field list.
-3. Check there's enough to learn from: `find { kind: "deals" }` with `filters: { status: "won" }` and
-   `{ status: "lost" }`, or one `sql` count by stage. Rough guide: 10+ won and 10+ lost gives real
-   patterns. With fewer, still run, but say plainly the ICP is early, lean more on the calls, and mark
-   thin findings as such. With no closed deals at all, stop: say so, and offer to draft a starting ICP
-   from the company's website and the calls so far, clearly marked as a hypothesis to refresh once
-   deals close.
-
-#### Step 1: Structured analysis
-
-Pull the cohorts with `find { kind: "deals" }` and `filters: { status: "won" }` or `{ status: "lost" }`,
-page through them all, and open accounts with `context { focus: "<account id>", intent: "account_review" }`
-where you need their fields. For counts and distributions across many deals, one `sql` query beats
-paging (win rate by industry band, median cycle, loss rate by stage from `deal_stage_history`). Churned
-accounts are `find { kind: "accounts" }` with `filters: { stage: "churned" }`. Skip any dimension whose
-field is missing or mostly empty; note it for Data gaps.
-
-**Company patterns** (from accounts):
-- Industry: usually noisy free text. Consolidate into a handful of higher-level buckets before counting.
-- Headcount and revenue bands
-- Funding stage, company age
-- Geography
-- Any workspace field that looks like it separates wins from losses
-
-**Deal patterns:**
-- Win, loss and churn counts and rates
-- Deal size distribution
-- Sales cycle length (created to close)
-- Source or channel
-- Stage where losses happen (stage-by-stage loss rate)
-
-**Buyer patterns** (people on won deals: `find { kind: "people" }` with `filters: { account }`, or the
-people in `context`):
-- Titles, normalised into role buckets (Founder/CEO, Sales leadership, RevOps, Marketing, Eng/Product,
-  Sales IC, Finance, Other). Adjust buckets to the customer base.
-- Seniority and department if present
-- Who was the champion and who signed, by company size
-
-**Anti-ICP baseline** (structured only, a starting point for step 2):
-- Top loss reasons where the field is filled
-- Industries and sizes that over-represent in losses
-- Competitors named in any competitor field
-
-#### Step 2: Lost-deal deep-dive (required when calls exist)
-
-Structured numbers underfit the lost cohort. Read what actually happened.
-
-**Pick the sample.** Lost deals (and churned accounts) with no loss reason, most recent activity first,
-because recent ones have usable calls and emails. Aim for 20 to 30, spread across lost, churned and
-disqualified. Skip deals with no conversations.
-
-**For each, read the conversations.** `conversations { account }` lists the cards. Open the last one or
-two with `conversations { ref }` (use `find: "price"`, `"competitor"`, `"decided"` and the like to read
-only the passages that matter). `conversations { search: "why we went with", account }` and
-`search { q: "chose another vendor" }` help too.
-
-Record one row per deal with the same six answers:
-
-1. **Primary reason**, from a closed list: `missing-feature`, `chose-competitor`, `went-silent`,
-   `price`, `trial-never-engaged`, `champion-left`, `onboarding-problem`, `scope-too-big`,
-   `wrong-use-case`, `compliance-or-security`, `timing-not-ready`, `no-budget`, `other`.
-   Adjust the list to the product before you start and keep it fixed for the whole sample.
-2. **Feature gaps** they named
-3. **Competitor** they chose, if any
-4. **Company traits** that predicted the loss
-5. **Warning signs** before the loss
-6. **Recoverable** later, or **permanent**
-
-Keep this table in your working notes. It's the evidence for the Anti-ICP and Win-loss documents; its
-rows are not published.
-
-Also read three to five won deals the same way (`conversations { account, tags: ["section:objections"] }`
-is a good start): what triggered the purchase, what they were using before, what they say they care
-about. That's the win side of Win-loss.
-
-#### Step 3: Synthesis
-
-From steps 1 and 2, work out:
-
-- **Real loss reasons**, distributed, from the deep-dive (not the structured field)
-- **Feature gaps**, ranked by how many lost deals cited each
-- **Who beats us**: competitors, structured and deep-dive, saying which source each came from. The
-  deep-dive usually surfaces several times more than the field.
-- **Persona mistakes that predicted losses**: the wrong person on the demo, the wrong buyer type
-- **Warning signs before silent losses**
-- **Acquisition channel mix** for wins (check every refresh; it shifts)
-- **What they replaced**: prior tools or incumbents on wins
-- **Buying triggers**: the trigger × prior-tool situation behind wins
-- **The sweet spot**: the firmographic band with the best win rate and enough volume to matter
-
-#### Output
-
-**1. The ICP itself.** Propose it into brain/icp/core.md in the workspace's ICP layout:
-`brain { action: "propose", path: "brain/icp/core.md", text, evidence, reason }`. Open
-`references/icp-layout.md` for the exact sections. They are what the scoring model reads: The buyer, Who
-is a fit (segments with a 0 to 100 anchor score, best first), Who is NOT a fit (hard disqualifiers),
-Trigger signals, Anchors. Keep the `<!-- root:icp start -->` block if the current ICP has one; Root
-writes what it learned from closed deals there. When the person accepts it (or an admin asks you to
-write it directly with `brain { action: "write" }`), the scorecard is rebuilt from it.
-
-**2. Segments and personas.** Each fit segment in the ICP with real volume gets its own file in
-brain/icp/ (`brain { action: "propose", section: "icp", title: "<segment>", body, links, evidence }`):
-every file in that folder other than core.md is read as a segment and scored on its own, so put nothing
-else there. Each buyer persona goes into brain/personas/ (`brain { action: "propose", section: "personas",
-title, fields, links, evidence }`). Search first (`brain { action: "search", q }`): a segment or persona
-that already exists gets its file updated (propose with its `path`), not a second file.
-
-**3. Four evidence documents.** Write them in your own host, not in Root. Open
-`references/page-templates.md` for what each holds:
-
-- **ICP**: sweet spot, segments, sizes, funding, incumbents, triggers
-- **Buyer persona**: who buys and who champions, by company size
-- **Anti-ICP**: disqualifiers, real loss reasons, gaps, competitors, warning signs
-- **Win-loss**: conversion patterns, prior-tool and persona indexes, data gaps
-
-Each opens with `## Summary`: two or three sentences, the single most important takeaway for scoring.
-
-#### Writing style
-
-- Back every claim with a count: "12 of 34 won deals", never "most".
-- Don't name accounts as evidence. Describe the pattern: "mid-contract with an enterprise incumbent:
-  near-impossible to switch". Names live in Anchors only.
-- Tables for distributions.
-- Each document under about 150 lines.
-- Clear thresholds over hedges: "headcount over 500 AND an enterprise CRM contract".
-- Data gaps go only in Win-loss.
-
-#### After the run
-
-Tell the person, briefly, in your own host:
-
-- The ICP, segments and personas are suggested in the GTM Brain, waiting for them to accept
-  (`brain { action: "proposals", folder: "icp" }` lists them). Once accepted, the scoring model follows.
-- The four evidence documents, in your host.
-- If this was a refresh, the two or three biggest changes.
-- Which parts were limited by thin or missing data.
-- Two or three concrete fixes that would make the next refresh better ("fill Loss reason on lost deals",
-  "add Industry to companies", "add a Competitor field"), as optional next steps.
-- The natural next move: "Want me to score your accounts against it?" (Classify and score accounts).
-
-#### Versions
-
-Each accepted run is a new version of the ICP; the brain keeps the earlier ones. Keep the evidence
-documents dated in your own host, so the next refresh can compare with them.
-
-### Refresh it every quarter
-
-The same run as above, on a schedule in the person's own agent, not in Root. Suggest a quarterly
-scheduled task in their agent with a one-line prompt ("Refresh our ICP from the last 12 months of closed
-deals with the Build ICP skill"). Each run reads the accepted ICP first, so it says what changed since
-the last one.
+1. **The ICP as written.** `brain { action: "file", path: "brain/icp/core.md" }`, the segments with
+   `brain { action: "list", folder: "icp" }`, and the open suggestions with
+   `brain { action: "proposals", folder: "icp" }`. The `<!-- root:icp start -->` block in core.md is what
+   Root learned from closed deals; the suggestions are signals it learned since.
+2. **The ICP numbers.** `metrics { kind: "audit", area: "icp" }`: whether a written ICP with a bad-fit
+   tier exists (ICP-01), won deals outside the ICP (ICP-02), win rate inside against outside (ICP-03),
+   retention and expansion inside against outside (ICP-04), companies with an open deal and no score
+   (ICP-05), open deals outside the ICP (ICP-06) and the drift of last quarter's wins (ICP-07), each with
+   its rate or comparison, colour, samples and definition. A check marked `not_assessed` was not
+   checked: say so and why (ICP-04 says plainly when there are no renewals, churn or billing to read).
+3. **Evidence per criterion.** The same read returns `icp_criteria`: every criterion as the scorer reads
+   it, judged by the decided deals it fired on, with its evidence (deals, won, lost, `win_rate_pct`,
+   `won_usd`, `won_revenue_share_pct`), its lift, a `verdict` (confirmed, holds, contradicted, new,
+   too_few), a `call` (must_have, nice_to_have, exclude, drop, hypothesis) and a `change` (raise_weight,
+   lower_weight, drop, add, add_disqualifier, make_disqualifier, keep). Read its `definition` and
+   `definitions` before you explain a number, and use the numbers as they come: never count or divide
+   them yourself. `new` rows are what Root learned that the ICP does not say yet. The nightly ICP
+   suggestion in the Brain ("What closed deals say") is built from the same rows. A criterion the ICP
+   names that the list does not have was never turned into a scoring rule: mark it a hypothesis and say
+   so, rather than counting it yourself. When `icp_criteria` says `not_assessed` (no scoring model yet),
+   say so: every criterion is a hypothesis until the ICP is set and deals close against it.
+   **The written ICP against the wins.** The same read returns `icp_written`: the criteria the written ICP
+   states (company size, Customer Success team, funding stage, onboarding length), each against every
+   won deal, with `meets`, `misses` (`below`, `above`) and `unknown` that add up to the wins, the range
+   the wins fall in, and each deal with its value. Lead with its `summary` lines, and name where and when
+   the ICP was written (`source`, `written_at`; when only `reached_brain_at` is set, say the file carries
+   no date of its own). Quote the wins' CS team sizes from its deals list; never say a win meets a
+   criterion that the list marks unknown. Funding and onboarding are named but not checkable yet: say so.
+   **Company size.** When the ICP names a size ("50 to 500 people") and `icp_criteria` has no rule for
+   it, check who actually buys by size: one `sql` query that joins the deals view to the accounts view on
+   `account_entity_id` and counts won and lost deals per headcount band, then quote the counts it returns.
+   Say how many decided deals had no headcount on file; a band with only a few deals is a hypothesis.
+4. **The why, only where a criterion changes.** For a criterion you add, drop or move to Exclude, read
+   two or three of the deals behind it: `brief { focus: "<account id>", intent: "account_review" }` and
+   `conversations { account: "<account id>" }`. `search` finds a pattern across calls ("too small",
+   "no RevOps team").
+5. **Propose the ICP.** One proposal into brain/icp/core.md:
+   `brain { action: "propose", path: "brain/icp/core.md", text, evidence, reason }`. Keep the layout the
+   current ICP already has: its headings and weight tables are what the scorer reads. A Must have becomes
+   a weight in its table, a Nice to have a smaller one, an Exclude a line under its hard disqualifiers (or
+   Who is NOT a fit); put the evidence and the call in `evidence` and in the readout. With no ICP yet, use
+   the layout in `references/icp-layout.md` (open it with
+   `skills { skill: "system:build-icp", reference: "<name>" }`). Keep any `<!-- root:icp start -->`
+   block as it is. A segment or persona the review changes gets its own
+   proposal on its existing file (search first with `brain { action: "search", q }`); a new one goes in
+   brain/icp/ or brain/personas/. Open ICP suggestions you folded in: say so in `reason`.
+6. **Write the readout** in your own host, from `references/page-templates.md`: the verdict, the
+   criteria table, the bad-fit tier, what changed, and the gaps. Tell the person the ICP waits for them
+   in the GTM Brain, and that once accepted the scorer follows it.
 
 ## What this skill does not do
 
-- Score accounts: use Classify and score accounts.
-- Interview the person for missing data; gaps become follow-ups.
-- Draft outreach, build lists, or change deal stages or CRM fields.
+- Score or explain accounts: use Score accounts.
+- Write an ICP score into the CRM.
+- Interview the person for missing data: gaps become follow-ups in the readout.

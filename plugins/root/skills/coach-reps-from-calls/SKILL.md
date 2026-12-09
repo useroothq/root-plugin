@@ -22,7 +22,7 @@ from their own words, one thing at a time, and managers rarely have the hours to
   answer. From Root's synced CRM, or from your own CRM connector (HubSpot or Salesforce) when Root has none.
 - The GTM Brain: the team's call rubric and its Objections (brain/objections/).
 
-**Root tools:** `whoami`, `find`, `conversations`, `context`, `search`, `brain`, `my_desk`.
+**Root tools:** `whoami`, `find`, `conversations`, `brief`, `search`, `brain`, `skills`.
 
 **Check before you run.** Call `whoami` first. It says whose book you can see and whether Root has a
 note-taker, an email account and a CRM connected.
@@ -65,7 +65,7 @@ opinion, and reps rightly ignore opinions. If the calls don't show it, it doesn'
 - **Know who the reps are.** `whoami` says whose book you can see. A member key sees only its own book:
   coaching a team needs a manager or admin key. If you can't see a rep's calls, say so instead of
   coaching from half of them.
-- **Read the team's standard.** `my_desk` for guidelines, and `brain { action: "search", q: "coaching" }` for the
+- **Read the team's standard.** `skills` for guidelines, and `brain { action: "search", q: "coaching" }` for the
   team's call rubric. For the objection handbook, read the GTM Brain's Objections:
   `brain { action: "read" }`, then `brain { action: "list", folder: "objections" }`. It is kept current each month; when it is empty,
   try the Brain's objections folder (`brain { action: "list", folder: "objections" }`). When the team has written down how a good call goes or how to answer
@@ -78,7 +78,7 @@ opinion, and reps rightly ignore opinions. If the calls don't show it, it doesn'
    give the accounts they work. Then `conversations { account, since, until }` for each account, keeping
    calls only (not email threads) and skipping internal ones (`call_type` internal). Two to ten calls is
    a normal week; fewer than two is too thin to coach from, so say that and stop for this rep.
-2. **Read Root's call reviews first.** `context { focus: "<account id>", intent: "account_review" }` shows the latest call's scorecard: a score per
+2. **Read Root's call reviews first.** `brief { focus: "<account id>", intent: "account_review" }` shows the latest call's scorecard: a score per
    dimension with the exact moment behind it. Root already scored the call against the team's rubric,
    so use those scores and moments; don't score the call again with a scale of your own.
 3. **Read the calls themselves.** `conversations { ref }` for each call's words, with `find` to jump to
@@ -86,7 +86,7 @@ opinion, and reps rightly ignore opinions. If the calls don't show it, it doesn'
    read a rep's own words only when you were on the call or the rep turned on **Share meetings**
    (Settings > Profile > Permissions): then every business meeting of theirs opens to the team and its
    agents. A call that comes back locked was not shared with you: use its card only and quote nothing
-   from it. For a rep with Share meetings off, coach from shared memory (`search`, `context`: what the
+   from it. For a rep with Share meetings off, coach from shared memory (`search`, `brief`: what the
    buyers said, each point with at most one short quote) and say so at the top: "Coached from shared
    memory: <rep> hasn't turned on Share meetings, so their own words weren't read." Never coach from a
    personal or internal call. How much is enough: every call in the period, skimmed; the strongest and weakest two read
@@ -97,12 +97,12 @@ opinion, and reps rightly ignore opinions. If the calls don't show it, it doesn'
    before the demo. One change, because a rep handed five changes makes none of them. For each, take
    one short quote (one or two sentences, the rep's or the buyer's exact words) and the call it came
    from.
-5. **List the objections.** `conversations { account, tags: ['section:objections'], since }` finds the
+5. **List the objections.** `conversations { account, tags: ['signal:objection'], since }` finds the
    calls where buyers pushed back; read around each with `ref` and `find`. For each objection: what the
    buyer said, how the rep answered, and whether it worked. "Worked" comes from what happened next, not
    from how the answer sounded: the buyer agreed to a next step on the call, the objection never came
    back on a later call, or the deal moved (`find { kind: "deals" }` with `filters: { account: "<domain>" }`,
-   then `context { focus: "<deal id>" }`). When
+   then `brief { focus: "<deal id>" }`). When
    nothing has happened yet, write "too early to tell". Compare the answer with the GTM Brain's
    Objections when it has that objection, and say when a better answer is already written down.
 6. **Hand it over.** One readout per rep, or one with a section per rep when the manager asked for the
@@ -161,3 +161,9 @@ whether the one change from last week shows up in this week's calls.
 - Explain why deals were won or lost: use Win/loss.
 - Score calls or change the rubric: Root scores every call; the rubric is the team's.
 - Rank or rate reps against each other: the readout coaches one person, it is not a performance review.
+
+## Show it
+
+Draw the result in your host (an artifact or canvas) when it can, from Root's numbers only. Per rep, the
+scored moments as a row of red, yellow and green marks with one example quote each; the team's pattern as
+a short ranked list. Keep each rep's view to that rep. Where your host cannot draw, use a table.

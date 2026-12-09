@@ -1,6 +1,6 @@
 ---
 name: keep-the-crm-clean
-description: "Scan the open deals and accounts for stale or missing fields, then propose each fix as old value to new value with the quote from a call or email that proves it. Covers missing next steps, close dates in the past, a stage that doesn't match what the buyer said, empty amounts and suspected duplicates. The structural checks run on CRM data alone; the proposed values need calls or emails. Nothing is written until a person approves, and then only through your own CRM connector. Use for \"clean up the CRM\", \"CRM hygiene\", \"which deals have no next step\", \"fix my close dates\", \"is my pipeline data right\", \"update stages from the calls\", \"find duplicate accounts\", or as a weekly run scheduled in your own agent. Do NOT use for job titles, phones or ICP scores on contacts (the CRM hygiene run already proposes those), for scoring accounts (use Classify and score accounts), or for a pipeline review or forecast."
+description: "Scan the open deals and accounts for stale or missing fields, then propose each fix as old value to new value with the quote from a call or email that proves it. Covers missing next steps, close dates in the past, a stage that doesn't match what the buyer said, empty amounts and suspected duplicates. The structural checks run on CRM data alone; the proposed values need calls or emails. Nothing is written until a person approves, and then only through your own CRM connector. Use for \"clean up the CRM\", \"CRM hygiene\", \"which deals have no next step\", \"fix my close dates\", \"is my pipeline data right\", \"update stages from the calls\", \"find duplicate accounts\", or as a weekly run scheduled in your own agent. Do NOT use for job titles, phones or ICP scores on contacts (the CRM hygiene run already proposes those), for scoring accounts (use Score accounts), or for a pipeline review or forecast."
 metadata:
   title: "Keep the CRM clean"
   match: "crm clean, clean the crm, clean up the crm, crm hygiene, clean up hubspot, stale fields, missing next steps, close dates in the past, duplicate accounts, crm data"
@@ -24,13 +24,13 @@ read these fields, so a past close date or a stage nobody updated quietly mislea
 - The GTM Brain's HOW-WE-SELL.md, for the team's own rules (which fixes may go through, what a next
   step must look like).
 
-**Root tools:** `whoami`, `metrics`, `audit_answers`, `find`, `context`, `conversations`, `sql`,
+**Root tools:** `whoami`, `metrics`, `find`, `brief`, `conversations`, `sql`,
 `brain`, `record`.
 
 **Check before you run.** Call `whoami` first. It says whether Root has a CRM, an email account and a
 note-taker connected. Then check whether you have a CRM connector of your own, and whether it can write.
 
-- No CRM in Root and no CRM connector: stop. Tell the person to connect HubSpot or Salesforce in Root
+- No CRM in Root and no CRM connector: stop. Tell the person to connect HubSpot in Root
   (Settings > Integrations) or to give you a CRM connector. There is nothing to clean.
 - No calls and no email: say so, then go on. The structural checks work on CRM data alone (past close
   dates, missing next steps, empty amounts, duplicates, stages that skipped steps), but without the
@@ -38,9 +38,6 @@ note-taker connected. Then check whether you have a CRM connector of your own, a
   note-taker and email in Root (Settings > Integrations) to get fixes with evidence.
 - No CRM connector that can write: the review list is the result. The owner makes each change in the
   CRM.
-- No `metrics` or `audit_answers` in whoami's tools: this is a self-hosted Root, and the audit's checks
-  are part of Root Cloud. Find the gaps with `sql` over the warehouse views instead, and say the list
-  comes from your own queries.
 
 ## How to think about it
 
@@ -73,7 +70,7 @@ never fills in a guess, because a guessed value in the CRM looks exactly like a 
   and scores contacts nobody created in Root, and proposes writing the ICP score back. Those proposals
   wait in its own review. Don't propose them again here: two proposals for one field get approved twice
   or contradict each other.
-- **Read the team's rules.** `my_desk` guidelines and `brain { action: "search", q: "next step" }` say
+- **Read the team's rules.** `skills` guidelines and `brain { action: "search", q: "next step" }` say
   what a good next step is and which fix kinds the team lets through without asking each time (for
   example "fill missing next steps from the last call"). Even those you write only with a quote, and only
   through your own CRM connector. No such rule means every fix waits for approval.
@@ -86,12 +83,12 @@ never fills in a guess, because a guessed value in the CRM looks exactly like a 
    `metrics { kind: "audit", area: "pipeline" }`: each check with how many records fail, a red, yellow
    or green, and sample records, all computed in code. Use those numbers; don't count again. Checks that
    say not_assessed could not run: say so, never fill them in. When the audit asks interview questions
-   (`interview.questions`), ask the person and send their answers with `audit_answers`.
+   (`interview.questions`), ask the person and send their answers with `metrics { kind: "audit", answers }`.
    `metrics { kind: "crm_coverage" }` adds what the CRM never heard: unlogged calls, open commitments,
    close dates moved twice, deals gone quiet.
 2. **Build the list.** `find { kind: "deals" }` with `filters: { status: "open" }` and `sort: "close_date"`,
    with `owner` or `pipeline` when scoped, paged through to the end (or your own CRM connector).
-   `context { focus: "<deal id>" }` for each deal gives its stage, amount, close date, owner and people.
+   `brief { focus: "<deal id>" }` for each deal gives its stage, amount, close date, owner and people.
    For counts across the whole CRM, `sql` over root_sql.deals and root_sql.deal_stage_history.
 3. **Check each deal for the five gaps.**
    - **Missing next step**: no next step on the deal in the CRM and none on the latest call card
@@ -158,5 +155,11 @@ scheduled run never writes to the CRM: fixes wait for a person.
 - Write anything without approval, beyond the fix kinds the team's rules allow.
 - Propose contact job titles, companies, phones or ICP scores: the CRM hygiene run does.
 - Merge duplicates: it flags them; a person merges in the CRM.
-- Score or tier accounts: use Classify and score accounts.
+- Score or tier accounts: use Score accounts.
 - Review or forecast the pipeline: this fixes the data a review reads.
+
+## Show it
+
+Draw the result in your host (an artifact or canvas) when it can, from Root's numbers only. Each problem
+as a tile with how many records it touches, worst first; the top ten as rows with what to change and the
+evidence behind it. Where your host cannot draw, use a table.

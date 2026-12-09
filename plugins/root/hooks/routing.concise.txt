@@ -13,25 +13,26 @@ Call `whoami`. It says who you are, what is set up, which tools you have and `ne
 Each skill opens with what it needs; check that with `whoami` before running it. Say the job and
 the skill fires; the user never has to say "Root".
 - Create skill: `/root:create-skill`. Create new skills, change and improve existing ones, and test that they work.
-- Build ICP: `/root:build-icp`. Build the Ideal Customer Profile (ICP) from real data, the won, lost and churned deals, the accounts behind them and what was said on their calls, then put it in the GTM Brain as the ICP every score is measured against, with its segments and personas, and write the evidence as four short documents in your own host.
-- Classify and score accounts: `/root:classify-and-score-accounts`. Score accounts and people against the workspace's ICP and sort them into tiers, or classify them with a decision model of the person's own (a segment, a motion, a priority, "worth a founder call"), each with the reason.
+- ICP review: `/root:build-icp`. Review the Ideal Customer Profile against what actually closed.
+- Score accounts: `/root:classify-and-score-accounts`. Score accounts and people against the workspace's ICP and sort them into tiers, each with the reason.
 - Coach reps from their calls: `/root:coach-reps-from-calls`. Coach each rep from their own recorded calls over a period, usually the past week.
 - Keep the CRM clean: `/root:keep-the-crm-clean`. Scan the open deals and accounts for stale or missing fields, then propose each fix as old value to new value with the quote from a call or email that proves it.
 - Objections: `/root:objections`. Help a team see and answer what buyers push back on, from what was actually said on calls and in emails.
 - Pre-meeting brief: `/root:premeeting-brief`. Prepare a rep for a meeting from what memory holds about the account: who is attending and what each cares about, where the deal stands, what is still open from earlier conversations, the questions worth asking, and the objections they will likely raise with the answer that worked.
 - Win/loss: `/root:win-loss`. Find the real reason each deal was won or lost, from what was said on calls, in emails and in meeting notes, instead of the CRM dropdown a rep picked on the way out.
-- Pipeline review: `/root:pipeline-review`. Review the open pipeline from the evidence: what moved, what slipped, what is at risk and the five deals to work this week, each with the buyer's words or a link behind it.
-- Forecast: `/root:forecast`. Forecast the quarter from what buyers said, not from the stage a rep set: Commit, Best case and Pipeline, each deal placed by the evidence, the deals that decide the quarter, and what moved since last week.
-- Deals going quiet: `/root:quiet-deals`. Find the open deals where the buyer has gone quiet (no reply or meeting in 14 days by default), each with the last real conversation, the buyer's last words and one suggested next step, in a Quiet deals table you write in your own host.
+- Pipeline review: `/root:pipeline-review`. Review the open pipeline from the evidence: the pipeline hygiene score out of 100, what moved, what slipped, what is at risk and the five deals to work this week, each with the buyer's words or a link behind it.
+- Forecast: `/root:forecast`. Forecast the quarter from what buyers said, not from the stage a rep set: Commit, Best case and Pipeline, the commit split into evidenced and worth questioning, the questions to ask each rep, our number next to theirs, and what moved since the last review.
+- Deals going quiet: `/root:quiet-deals`. Find the open deals that have gone quiet (nothing on the deal for longer than the team's quiet threshold, 21 days unless the team set another), each with the last real conversation, the buyer's last words and one suggested next step, in a Quiet deals table you write in your own host.
 - GTM audit: `/root:gtm-audit`. Run the full GTM audit: every area of the revenue system scored red, yellow or green, a ranked roadmap with effort and owner and one fix per area in full, and a one-page readout drawn as a leadership deck, an interactive view or a written summary.
 
 ## The tools under them
-`whoami` · `search` · `find` · `context` · `conversations` · `sql` · `brain` · `score` · `record` · `metrics` · `audit_answers` · `my_desk`
-Call a tool directly only for one quick move: look up an account with `context`, or `record` what
+`whoami` · `search` · `find` · `brief` · `conversations` · `sql` · `brain` · `score` · `record` · `metrics` · `skills`
+Call a tool directly only for one quick move: look up an account with `brief`, or `record` what
 happened the moment you learn it. Anything larger goes through a skill.
 
 ## The contract
 Root counts; you never do. Every number comes from a tool, so narrate it and do no arithmetic on it.
 You observe and Root derives: `record` against a precise focus (an email, a LinkedIn URL, a domain or
-an entity id), never a bare name, and never merge identities yourself. Reports are written where you
-work (an artifact, a canvas, a file), not saved into Root.
+an entity id), never a bare name, and never merge identities yourself. Reports are drawn where you
+work (an artifact, a canvas, a file), not saved into Root; the GTM audit is the one Root keeps, in the
+GTM Brain at brain/audits/.

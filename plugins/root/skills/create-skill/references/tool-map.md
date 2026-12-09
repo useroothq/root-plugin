@@ -13,7 +13,7 @@ top of them, never a new tool.
 
 - A list by filter (stage, ICP fit, owner, gone quiet, closing soon): `find { kind, filters, sort }`,
   with `kind` one of people, accounts or deals
-- Everything about one person, account or deal, ranked for a task: `context { focus, intent }`
+- Everything about one person, account or deal, ranked for a task: `brief { focus, intent }`
 - Counts, sums, cohorts and custom fields across the CRM (deals, stage history, activities):
   `sql { query }`, one read-only SELECT over `root_sql`
 - Root has no CRM synced: the person's own CRM connector in their agent (HubSpot or Salesforce)
@@ -23,7 +23,7 @@ top of them, never a new tool.
 - The forecast, win/loss, revenue, CRM coverage, customer success, one metric, or the GTM audit:
   `metrics { kind }`. Narrate them; never redo the arithmetic.
 - What each number means in this workspace: `metrics { kind: "definitions" }`
-- The people's answers to the audit's interview questions: `audit_answers { answers }`
+- The people's answers to the audit's interview questions: `metrics { kind: "audit", answers }`
 
 ## Calls and emails
 
@@ -53,9 +53,9 @@ top of them, never a new tool.
 
 ## Skills
 
-- What reaches this person, and open one: `my_desk`, `my_desk { skill }`, `my_desk { skill, reference }`
-- Save a personal skill, or change one they made: `my_desk { save_title, save_body }`, with `skill` to change one
-- The log of skill changes and undo (operators): `my_desk { changes: true }`, `my_desk { rollback }`
+- What reaches this person, and open one: `skills`, `skills { skill }`, `skills { skill, reference }`
+- Save a personal skill, or change one they made: `skills { save_title, save_body }`, with `skill` to change one
+- The log of skill changes and undo (operators): `skills { changes: true }`, `skills { rollback }`
 - Share a skill with the workspace or a role: an operator, on the Skills page in Root
 
 ## Running on a schedule

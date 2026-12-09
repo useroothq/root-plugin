@@ -23,7 +23,7 @@ work is reading them well and putting the answers where reps use them.
   synced CRM, or from your own CRM connector (HubSpot or Salesforce) when Root has none.
 - The GTM Brain's Objections (brain/objections/) and BRAIN.md, the one place answers are kept.
 
-**Root tools:** `whoami`, `search`, `conversations`, `find`, `context`, `brain`.
+**Root tools:** `whoami`, `search`, `conversations`, `find`, `brief`, `brain`, `sql`.
 
 **Check before you run.** Call `whoami` first. It says whether Root has a note-taker, an email account
 and a CRM connected.
@@ -63,6 +63,13 @@ and of memory, not a second copy to keep.
 - **An objection is a topic, said in many words.** "Our data can't leave the EU", "who hosts this?" and
   "legal will ask about SOC 2" are one objection: data and security. Count accounts, not mentions: one
   account raising it five times is one account with a big worry, not five objections.
+- **Counts come from `sql` over `root_sql.facts`.** One row per fact, with its account, deal and when it was
+  said: `select label, count(distinct account_id) from facts where category = 'objection' and side = 'them' and said_at >= date_trunc('quarter', now()) group by 1`.
+  When the facts view has `theme_name`, group by it instead of `label`: facts that say the same thing in
+  different words share a theme.
+- **Count first, read after.** For "what do buyers object to most" or "what do customers complain about
+  most", count first: `metrics { kind: "complaints" }` for complaints, the count above for objections.
+  Read transcripts only to pick the quote, never to do the counting.
 - **One file per objection, named by its theme.** Title a file by the underlying theme in the buyer's
   terms ("Price", "Data privacy", "No proof yet", "Unclear outcome", "We can do this with tools we
   have"), never by one buyer's sentence. "Why not just point Claude at our files" and "Copilot already
@@ -105,7 +112,7 @@ Start with the GTM Brain's Objections when nothing exists yet: the view and the 
 answers exist.
 
 When the person is exploring, read their objections first (`search { q: "objection" }` and
-`conversations { tags: ["section:objections"] }`), then suggest two or three of these, each tied to
+`conversations { tags: ["signal:objection"] }`), then suggest two or three of these, each tied to
 what you found: "You had 14 privacy objections this quarter, up from 5. I can propose the answer that
 worked for each into your GTM Brain, and add likely objections to your pre-meeting briefs."
 
@@ -118,12 +125,12 @@ suggestions to the GTM Brain, which a person accepts.
 
 1. `search { q: "<topic or objection>" }`: the facts and passages where buyers pushed back, by topic,
    with who it came from. Plain words ("security", "too expensive").
-2. `conversations { tags: ["section:objections"], relationship: "prospect", since: "<date>" }` (and again
+2. `conversations { tags: ["signal:objection"], relationship: "prospect", since: "<date>" }` (and again
    with `relationship: "customer"`): the calls and emails where buyers pushed back. Leave out internal,
    partner and network calls. Open the two or three that matter with
    `conversations { ref: "<source ref>", find: "<their words>" }` for exact quotes.
 3. For what happened next, `find { kind: "deals" }` with `filters: { account: "<domain>" }` and the next
-   conversation on the account, or `context { focus: "<deal id>", intent: "account_review" }`.
+   conversation on the account, or `brief { focus: "<deal id>", intent: "account_review" }`.
 4. Answer in a few lines: the top three objections with accounts per objection, one quote each with its
    source, and the one that is new or rising. Offer one of the setups above that fits.
 
@@ -154,12 +161,20 @@ suggestions to the GTM Brain, which a person accepts.
 - The Pre-meeting brief skill ends each brief with a short "Likely objections" section when memory has
   objections for the meeting's account or similar accounts, each with the GTM Brain's answer when it
   has one. No objections: no section.
-- For one account now: `conversations { account: "<account id>", tags: ["section:objections"] }`, then the
+- For one account now: `conversations { account: "<account id>", tags: ["signal:objection"] }`, then the
   matching files in brain/objections/.
 
 ## What this skill does not do
 
 - Explain why deals were won or lost overall: use Win/loss.
+- Count what existing customers complain about (slow setup, a bug): `metrics { kind: "complaints" }` gives each
+  complaint theme with how many distinct customers raised it this quarter.
 - Coach one rep on how they handled objections on their calls: use Coach reps from their calls (it reads
   the GTM Brain's Objections to compare).
 - Add a new database or table for objections: memory already holds them.
+
+## Show it
+
+Draw the result in your host (an artifact or canvas) when it can, from Root's numbers only. The
+objections ranked as bars by how often they came up, each with the answer that worked and a buyer quote;
+a line over time only when the counts are from metrics. Where your host cannot draw, use a table.

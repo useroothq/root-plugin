@@ -20,25 +20,24 @@ CRM and the Context Graph and keeps each run, so the next one shows what moved.
   the companies. From Root's synced CRM, or read through your own CRM connector and sent to Root.
 - Emails, calls and meetings on the deals (the Context Graph), so a quiet deal can be told from an
   unlogged one. Without them the activity checks say not assessed.
-- The GTM Brain set up (the ICP above all). The roadmap is offered only once the Brain is set up and the
-  Context Graph has a source.
+- The GTM Brain, when it is set up (the ICP above all): the ICP checks read it. The roadmap does not need
+  it, nor a CRM synced to Root: it is built on the audit.
 - People to answer the interview: the head of sales, whoever builds the forecast, the revenue leader.
 
-**Root tools:** `whoami`, `metrics`, `audit_answers`, `brain`.
+**Root tools:** `whoami`, `metrics`, `brain`.
 
 **Check before you run.** Call `whoami` first.
 
 - No CRM synced to Root: read the deals and companies through your own CRM connector and send them with
-  `metrics { kind: "audit", snapshot }` (records and dates only; the tool lists the fields). No CRM
-  connector either: stop and ask for one, or a CSV export.
+  `metrics { kind: "audit", snapshot }`, up to 5,000 deals (the fields are below). No CRM connector
+  either: stop and ask for one, or a CSV export.
 - A big CRM (more than a few thousand deals): don't page the records through. Use count mode:
   `metrics { kind: "audit", mode: "counts", crm }` gives the queries, you run them through your connector
   and send only the totals and sample ids as `metrics { kind: "audit", counts }`. Say which checks
   count mode could not assess (the plan's `not_countable`) and what would.
-- Brain not set up, or no email, calendar or note-taker connected: the audit runs, the roadmap does not.
-  Say so, and offer the setup step from whoami's `next_steps`.
-- No `metrics` in whoami's tools: this is a self-hosted Root, and the GTM audit, its roadmap and its
-  readout are part of Root Cloud. Say so plainly and stop; do not run an audit of your own instead.
+- No email, calendar or note-taker connected: the audit, the roadmap and the readout all run on the CRM
+  alone. The activity checks say not assessed; say so, and offer the connect steps from whoami's
+  `next_steps` as optional.
 
 ## How to think about it
 
@@ -68,15 +67,56 @@ CRM and the Context Graph and keeps each run, so the next one shows what moved.
 1. **Score it.** `metrics { kind: "audit" }` (or with `snapshot` when you read the CRM yourself). Show the
    scorecard: every area, its colour and its headline. Not-checked areas in grey, said so.
 2. **Interview.** Ask the people `interview.questions`, map each answer to one of its `choices` (keep their
-   words in `text`, who said it in `by`) and send them with `audit_answers`. At most three rounds. Answers
-   colour the areas only people can answer, such as Reporting and forecast.
+   words in `text`, who said it in `by`) and send them with `metrics { kind: "audit", answers }`. At most three rounds. Answers
+   colour the areas only people can answer, such as Reporting and forecast. Then present
+   `interview.findings` (the register), `working` (what is good: say it) and `unknowns` (open questions with
+   who should answer, never findings).
 3. **Roadmap.** `metrics { kind: "roadmap" }`. If it answers `ready: false`, do the `missing` steps first.
    Present it as Root ordered it: now, next, later. Each fix with its owner, effort (one to three dots) and
    `order_reason`; each area's lead fix (`lead: true`) in full with `what_changes` and `done_when`. Then
    `investigate_first`, with who to ask. Ask the user who the owner is by name; never guess.
-4. **Readout.** Draw `readout` in the format they chose, following `readout.formats`:
+4. **Readout: the report.** `readout` is the audit report and the roadmap report on one page: what you
+   hand the person at the end of every audit. Ask which format they want, then draw it following
+   `readout.formats`:
    - **Leadership deck:** five slides. Where we stand, Scorecard, Roadmap, Start here, What we need from you.
    - **Interactive view:** one artifact with three tabs, Scorecard, Roadmap and Readout.
    - **Written summary:** under 400 words in five short sections.
    Use only what the readout holds: its headline, bands, areas, roadmap, fixes in full, open questions and
-   since last time. Nothing is saved into Root; the reading and the roadmap already are.
+   since last time. Draw it the way `readout.formats.visuals` says (below).
+5. **It lands in the GTM Brain.** A kept run is written into the Brain by Root as `brain/audits/<day>.md`
+   (the scorecard, the roadmap, each area's first fix, open questions, since last time). The roadmap's
+   `kept.brain` says where, or why it was not. Tell the person in one line, with the path. Never write
+   the audit into the Brain yourself; what the interview taught about the team (a rule, how they sell)
+   still goes in as a suggested update with `brain { action: "propose" }`.
+
+## Show it
+
+Draw the results; do not only list them. In your host's artifact or canvas, from the readout only:
+
+- **Scorecard:** a grid of area tiles in red, yellow or green (grey when not checked), each with its one
+  line. A tile opens to the findings behind it and its first fix.
+- **Roadmap timeline:** now, next and later as three lanes, each fix a card with owner and effort dots.
+- **Before and after** for each first fix that changes a process: today from the findings it closes,
+  after from `what_changes`, ending in `done_when`. Leave a step out rather than invent one.
+- **Charts** only for numbers Root returned, each labelled with its unit.
+
+Where your host cannot draw, use a table with the colour as a word, then the lanes as lists.
+
+## The snapshot: what to read from your own CRM
+
+Records and dates only, never notes, emails or transcripts. From HubSpot:
+
+- Deals: `id`, `name`, `amount`, `currency`, `stage` (the dealstage id), `stage_label`, `is_closed` and
+  `is_won` (the stage's closed and won flags), `stage_probability` (the stage's pipeline probability),
+  `pipeline_id`, `close_date` (closedate), `opened_at` (createdate), `owner_id` (hubspot_owner_id),
+  `account_id` (the associated company id), `lost_reason` (closed_lost_reason), `forecast_category`,
+  `next_step`, `next_step_at` (hs_next_step_updated_at), and `last_touch_at` (notes_last_contacted, optional).
+- `stage_history` (`deal_id`, `stage`, `stage_label`, `changed_at`) and `close_date_history` (`deal_id`,
+  `close_date`, `changed_at`), from property history when your connector reads it.
+- Companies (`accounts` in the snapshot): `id`, `name`, `domain`, `owner_id`.
+
+Count mode, for a CRM too big to send: `metrics { kind: "audit", mode: "counts", crm: "hubspot" }` (or
+`"salesforce"`) returns two queries per check (eligible and affected) and `how` to run them. Run each and send
+only the totals and up to 5 sample ids as `metrics { kind: "audit", counts: { crm, as_of, checks: { "<rule_id>":
+{ eligible, affected, sample_ids } } } }`, never the records. What a count cannot answer (stage history,
+checks across records) comes back not assessed, listed in the plan's `not_countable`.

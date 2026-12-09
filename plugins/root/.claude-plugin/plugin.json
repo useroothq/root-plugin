@@ -1,7 +1,7 @@
 {
   "name": "root",
   "displayName": "Root",
-  "version": "0.23.0",
+  "version": "0.24.0",
   "description": "Give Claude your company's GTM Brain and Context Graph, with the RevOps skills: build the ICP, review the pipeline, forecast, win/loss, keep the CRM clean and coach reps from calls.",
   "author": {
     "name": "Root",
