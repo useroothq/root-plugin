@@ -23,7 +23,7 @@ perfect account plan nobody opens.
 - Earlier calls and emails with the account: what was said, what is still open, what they pushed back on.
 - The GTM Brain: personas, objections, competitors, proof points and voice.
 
-**Root tools:** `whoami`, `context`, `conversations`, `search`, `find`, `brain`.
+**Root tools:** `whoami`, `brief`, `conversations`, `search`, `find`, `brain`.
 
 **Check before you run.** Call `whoami` first. It says whether Root has a CRM, an email account and a
 note-taker connected. Then check you have a calendar connector of your own.
@@ -56,6 +56,13 @@ brain/VOICE.md. Each file links to the files related to it. The brain is the sou
 - **Likely objections are the most useful part.** What this account raised before (date and the buyer's
   words) and what similar accounts raise, each with the answer that worked from the GTM Brain's
   Objections. No objections in memory: leave the section out, never fill it.
+- **Where the deal stands, plainly, and what the CRM still says.** Say the verdict as strong as the
+  evidence: a buyer's stated reason plus a hard signal (a cancel, a pushed date) is "effectively lost to
+  X" or "probably not renewing", not "at risk". Then the CRM line from `brief`'s WHERE THE CRM DIFFERS: a
+  departed contact still on the deal, a stage, amount or close date the conversations contradict, each
+  with where the truth lives ("the pricing call on 28 Aug", "the order form attached on 3 Sep").
+- **Open promises, logged or not.** For each promise, discount or commitment from earlier conversations,
+  say whether it is in the CRM and whether the people who must deliver it know.
 - **Common mistakes.** Restating the whole account history. Listing everyone at the company instead of
   who is in the meeting. Questions the rep could have asked last time. Stale facts presented as current.
 
@@ -77,12 +84,12 @@ is saved into Root.
 
 ### One brief now
 
-1. `context { focus: "<account domain or attendee email>", intent: "meeting_prep" }` for the account, its
+1. `brief { focus: "<account domain or attendee email>", intent: "meeting_prep" }` for the account, its
    people and deal.
 2. `conversations { account: "<account id>", since: "<90 days ago>" }`, then the last one or two calls with
    `conversations { ref: "<source ref>" }`.
 3. `search { q: "<account name>", account: "<account domain>" }` for what memory knows by topic, and
-   `conversations { account: "<account id>", tags: ["section:objections"] }` for what they pushed back on.
+   `conversations { account: "<account id>", tags: ["signal:objection"] }` for what they pushed back on.
 4. `brain { action: "read" }` and the linked objection, persona and competitor files
    (`brain { action: "file", path: "<path>" }`) for the answer to each objection, the persona each
    attendee matches and how we win against a competitor they named.
@@ -100,7 +107,7 @@ is saved into Root.
 
 ## What this skill does not do
 
-- A full account plan: read the account with `context { focus: "<account>", intent: "account_review" }`
+- A full account plan: read the account with `brief { focus: "<account>", intent: "account_review" }`
   and write the plan directly.
 - A summary or follow-up after the call: read the call with `conversations { ref: "<source ref>" }` and
   write it directly.
