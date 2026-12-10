@@ -78,7 +78,7 @@ note-taker connected.
 ## How to build each
 
 You do the work yourself and write the Quiet deals table in your own host (an artifact, a canvas or
-markdown). Nothing is saved into Root.
+markdown). Then keep it as a report: `brain { action: "report", kind: "pipeline-risk", title, text }`.
 
 1. The open deals: `find { kind: "deals" }` with `filters: { status: "open" }`. Each carries `quiet`,
    `days_quiet`, `last_activity_at` (with `last_activity_basis`: the deal's own activity, its people's,

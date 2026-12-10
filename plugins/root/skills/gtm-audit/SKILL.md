@@ -56,8 +56,9 @@ CRM and the Context Graph and keeps each run, so the next one shows what moved.
 ## What you can set up
 
 - **The audit now.** The scorecard, the interview, then the roadmap and the readout.
-- **The readout for leadership.** Ask which format they want: a leadership deck, an interactive view or
-  a written summary. One page, from the readout only.
+- **The report.** Built without asking, straight after the roadmap: the interactive view, as a real
+  artifact or document in your host, never only chat text. Then offer a leadership deck or a written
+  summary of the same readout.
 - **A monthly re-run.** The same audit on a schedule in the person's own agent (for example a Claude
   Code scheduled task on the first Monday with the prompt "Re-run the GTM audit and give me the
   readout"). Each run is kept; the readout says what moved since last time.
@@ -76,8 +77,9 @@ CRM and the Context Graph and keeps each run, so the next one shows what moved.
    `order_reason`; each area's lead fix (`lead: true`) in full with `what_changes` and `done_when`. Then
    `investigate_first`, with who to ask. Ask the user who the owner is by name; never guess.
 4. **Readout: the report.** `readout` is the audit report and the roadmap report on one page: what you
-   hand the person at the end of every audit. Ask which format they want, then draw it following
-   `readout.formats`:
+   hand the person at the end of every audit. Do not ask first: as soon as the roadmap is shown, build
+   the interactive view (`readout.formats.default`) as an artifact, canvas or document in your host, a
+   deliverable they keep and share, not a reply in the chat. Then offer the other formats:
    - **Leadership deck:** five slides. Where we stand, Scorecard, Roadmap, Start here, What we need from you.
    - **Interactive view:** one artifact with three tabs, Scorecard, Roadmap and Readout.
    - **Written summary:** under 400 words in five short sections.

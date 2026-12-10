@@ -118,8 +118,9 @@ worked for each into your GTM Brain, and add likely objections to your pre-meeti
 
 ## How to build each
 
-You do the work yourself and write the result in your own host. Nothing is saved into Root except
-suggestions to the GTM Brain, which a person accepts.
+You do the work yourself and write the result in your own host. What the team should know for good goes
+to the GTM Brain as suggestions a person accepts; the board itself can be kept as a report with
+`brain { action: "report", kind: "objections", title, text }`.
 
 ### A one-off answer
 

@@ -101,7 +101,7 @@ note-taker connected.
 ## How to build each
 
 You do the work yourself and write the result in your own host (an artifact, a canvas or markdown).
-Nothing is saved into Root.
+Then keep it as a report: `brain { action: "report", kind: "win-loss", title, text }`.
 
 1. Check the CRM first and confirm it with the person: which pipelines, what counts as won and lost, how
    many closed deals and how many have a reason filled. `sql` over `root_sql.deals` answers it (for example
