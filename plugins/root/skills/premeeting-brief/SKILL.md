@@ -80,7 +80,7 @@ brain/VOICE.md. Each file links to the files related to it. The brain is the sou
 ## How to build each
 
 You do the work yourself and write the brief in your own host (chat, an artifact or markdown). Nothing
-is saved into Root.
+is saved into Root; a brief is for this one meeting.
 
 ### One brief now
 

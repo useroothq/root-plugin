@@ -74,7 +74,7 @@ note-taker connected.
 ## How to build each
 
 You do the work yourself and write the review in your own host (an artifact, a canvas or markdown).
-Nothing is saved into Root.
+Then keep it as a report: `brain { action: "report", kind: "pipeline-review", title, text }`.
 
 1. The hygiene score: `metrics { kind: "audit", area: "pipeline" }`. Take the pipeline row's
    `hygiene_score` and `score_weights`, and the pipeline checks with their rate, colour and samples.

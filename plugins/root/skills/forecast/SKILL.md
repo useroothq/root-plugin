@@ -121,7 +121,7 @@ note-taker connected.
 ## How to build each
 
 You do the work yourself and write the forecast in your own host (an artifact, a canvas or markdown).
-Nothing is saved into Root.
+Then keep it as a report: `brain { action: "report", kind: "forecast", title, text }`.
 
 1. `metrics { kind: "forecast", period: "quarter" }`: the expected number, the band, the basis, the
    deals that carry it and `since_last_snapshot`. `evidence` holds the same number with what buyers said
